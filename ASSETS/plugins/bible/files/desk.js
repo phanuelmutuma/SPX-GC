@@ -1,10 +1,10 @@
 // Scripture desk: docked under the preview. Type a verse (suggestions help you pick it):
 // its whole chapter is listed with that verse selected (READY). Enter, ON AIR or a click
-// on a verse puts it on air through the rundown's Scripture item. → ← move to the next /
+// on a verse puts it on air through the rundown's Scripture item. ↓ ↑ (or → ←) move to the next /
 // previous verse (on air too, if it is on air). Verses already shown are kept under RECENT.
 import * as core from './bible-core.js';
 
-const KEYS_HELP = 'Enter: on air · → ←: next / previous verse · ↓ ↑: recent verses · Esc: off air';
+const KEYS_HELP = 'Enter: on air · ↓ ↑ (or → ←): next / previous verse · Esc: off air';
 const RECENT_OPEN_KEY = 'spxRecentOpen';
 const RECENT_KEY = 'spxRecentVerses';
 const RECENT_MAX = 6;
@@ -162,11 +162,6 @@ export function ScriptureDesk(openBrowse) {
         setReady(recent[k]);
         if (toAir) go();
     }
-    function recentStep(d) {
-        if (!recent.length) return;
-        let k = recentIdx < 0 ? 0 : Math.min(Math.max(recentIdx + d, 0), recent.length - 1);
-        recentPick(k, false);                   // preview only; Enter puts it on air
-    }
 
     // ---------- version ----------
     async function setVersion(id, quiet) {
@@ -297,9 +292,9 @@ export function ScriptureDesk(openBrowse) {
             <button id="sdAdd" class="btn bg_blue">ADD A SCRIPTURE ITEM</button>
           </div>
           <div class="sd-controls">
-            <button id="sdPrev" class="btn bg_grey15" title="Previous verse (←)">◀</button>
+            <button id="sdPrev" class="btn bg_grey15" title="Previous verse (↑)">◀</button>
             <span id="sdPage" class="sd-page"></span>
-            <button id="sdNext" class="btn bg_grey15" title="Next verse (→)">▶</button>
+            <button id="sdNext" class="btn bg_grey15" title="Next verse (↓)">▶</button>
             <button id="sdGo" class="btn bg_green" title="Put on air (Enter)">ON AIR</button>
             <button id="sdOff" class="btn bg_red" title="Take off air (Esc)">OFF</button>
           </div>
@@ -354,8 +349,8 @@ export function ScriptureDesk(openBrowse) {
         switch (e.key) {
             case 'Enter': e.preventDefault(); inInput ? submitInput() : go(); return;
             case 'Escape': e.preventDefault(); off(); return;
-            case 'ArrowDown': e.preventDefault(); recentStep(1); return;
-            case 'ArrowUp': e.preventDefault(); recentStep(-1); return;
+            case 'ArrowDown': e.preventDefault(); step(1); return;
+            case 'ArrowUp': e.preventDefault(); step(-1); return;
             case 'PageDown': e.preventDefault(); step(1); return;
             case 'PageUp': e.preventDefault(); step(-1); return;
             case 'ArrowRight': if (!inInput || !t.value) { e.preventDefault(); step(1); } return;
