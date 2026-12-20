@@ -296,7 +296,7 @@ export function BiblePanel(onUse, onVersionsChanged) {
                 let isJson = /\.json$/i.test(file.name) || /^\s*[\[{]/.test(text.replace(/^\uFEFF/, ''));
                 pending = isJson ? importBibleJson(text, core.canonicalIndex) : importBibleXml(text);
                 if (!q('#bpName').value) q('#bpName').value = pending.name || file.name.replace(/\.(xml|json)$/i, '');
-                if (!q('#bpAbbr').value) q('#bpAbbr').value = (pending.abbr || '').slice(0, 24);
+                if (!q('#bpAbbr').value) q('#bpAbbr').value = (pending.abbr || file.name.replace(/\.(xml|json)$/i, '').toUpperCase()).slice(0, 24);
                 q('#bpInstallMsg').textContent = 'Found ' + pending.books.length + ' books, ' + pending.verses.toLocaleString() + ' verses. Check the names, then INSTALL.';
                 q('#bpDoInstall').disabled = false;
             } catch (e) {

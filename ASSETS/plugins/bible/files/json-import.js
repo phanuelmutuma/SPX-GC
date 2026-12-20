@@ -14,18 +14,26 @@ const CHAPTER_KEYS = ['chapter', 'chapter_nr', 'chapterNumber', 'number', 'nr', 
 const VERSE_KEYS = ['verse', 'verse_nr', 'verseNumber', 'number', 'nr', 'v'];
 
 const num = v => { let n = parseInt(String(v === undefined || v === null ? '' : v).replace(/^.*[.:]/, ''), 10); return isNaN(n) ? 0 : n; };
-const clean = s => String(s === undefined || s === null ? '' : s).replace(/<[^>]*>/g, '').replace(/¶/g, '').replace(/\s+/g, ' ').trim();
+// drop markup, pilcrows and bracketed cross references such as "[Heb. 11:3.]" (keeps other brackets)
+const clean = s => String(s === undefined || s === null ? '' : s).replace(/<[^>]*>/g, '').replace(/¶/g, '')
+    .replace(/\s*\[[^\]]*\d+\s*:\s*\d+[^\]]*\]/g, '').replace(/\s+/g, ' ').trim();
 const isObj = o => o && typeof o === 'object' && !Array.isArray(o);
 
+// keys are matched without regard to case ("Chapter", "chapter", "CHAPTER")
+function get(o, k) {
+    if (o[k] !== undefined) return o[k];
+    let lk = k.toLowerCase(), hit = Object.keys(o).find(x => x.toLowerCase() === lk);
+    return hit === undefined ? undefined : o[hit];
+}
 function pick(o, keys) {
     if (!isObj(o)) return undefined;
-    for (const k of keys) if (o[k] !== undefined && o[k] !== null && o[k] !== '') return o[k];
+    for (const k of keys) { let v = get(o, k); if (v !== undefined && v !== null && v !== '') return v; }
     return undefined;
 }
 function textOf(o) {
     if (typeof o === 'string') return o;
     if (!isObj(o)) return '';
-    for (const k of TEXT_KEYS) if (typeof o[k] === 'string') return o[k];
+    for (const k of TEXT_KEYS) { let v = get(o, k); if (typeof v === 'string') return v; }
     return '';
 }
 function displayName(b, bi) {
@@ -54,9 +62,12 @@ function eachChapter(chs, cb) {
     }
 }
 
-const chaptersOf = b => isObj(b) ? (b.chapters || b.Chapters || b.c || b.chapter_list) : undefined;
-const looksLikeBook = b => isObj(b) && (Array.isArray(chaptersOf(b)) || isObj(chaptersOf(b)));
-const looksLikeVerseRow = r => isObj(r) && (Array.isArray(r.field) || (textOf(r) && pick(r, ['chapter', 'c', 'chapter_nr']) !== undefined));
+const chaptersOf = b => isObj(b) ? pick(b, ['chapters', 'c', 'chapter_list']) : undefined;
+const ROW_CHAPTER_KEYS = ['chapter', 'chapter_nr', 'chapterNumber', 'c'];
+// a book that holds a flat list of verses: { name, verses: [ { Chapter, Verse, Text } ] }
+const flatVersesOf = b => { let vs = isObj(b) ? pick(b, ['verses']) : undefined; return Array.isArray(vs) && vs.length && isObj(vs[0]) && pick(vs[0], ROW_CHAPTER_KEYS) !== undefined ? vs : null; };
+const looksLikeBook = b => isObj(b) && (Array.isArray(chaptersOf(b)) || isObj(chaptersOf(b)) || !!flatVersesOf(b));
+const looksLikeVerseRow = r => isObj(r) && (Array.isArray(r.field) || (textOf(r) && pick(r, ROW_CHAPTER_KEYS) !== undefined));
 
 export function importBibleJson(raw, resolveName) {
     let data;
@@ -78,6 +89,7 @@ export function importBibleJson(raw, resolveName) {
         meta.name = s('translation') || s('name') || s('title') || s('version_name') || s('version');
         meta.abbr = s('abbreviation') || s('abbr') || s('shortname') || s('short_name') || s('code') || s('id');
         meta.lang = s('language') || s('lang');
+        meta.name = meta.name.replace(/\.(xml|json)$/i, '');   // e.g. "niv.xml" -> "niv"
     }
 
     let books = Array.isArray(data) ? data : (isObj(data) ? (data.books || data.Books || (isObj(data.bible) && data.bible.books) || (isObj(data.data) && data.data.books)) : null);
@@ -89,6 +101,11 @@ export function importBibleJson(raw, resolveName) {
             let bi = resolve(pick(b, BOOK_NUM_KEYS), pick(b, BOOK_NAME_KEYS), pos, books.length);
             if (bi < 0) return;
             let name = displayName(b, bi);
+            let flat = flatVersesOf(b);
+            if (flat && !chaptersOf(b)) {
+                flat.forEach(r => col.add(bi, name, num(pick(r, ROW_CHAPTER_KEYS)), num(pick(r, ['verse', 'verse_nr', 'verseNumber', 'v', 'number'])), clean(textOf(r))));
+                return;
+            }
             eachChapter(chaptersOf(b), (c, verses) => eachVerse(verses, (v, t) => col.add(bi, name, c, v, clean(t))));
         });
     } else if (Array.isArray(rows) && rows.length && looksLikeVerseRow(rows[0])) {
