@@ -1,19 +1,21 @@
-// Scripture desk: docked under the preview. Type a verse (suggestions help you pick it),
-// it shows as READY; Enter (or double-click) puts it on air through the rundown's
-// Scripture item, so the Show Look and the loop pause/resume keep working.
-// Long passages page with the arrow keys; verses already shown are kept under RECENT.
+// Scripture desk: docked under the preview. Type a verse (suggestions help you pick it):
+// its whole chapter is listed with that verse selected (READY). Enter, ON AIR or a click
+// on a verse puts it on air through the rundown's Scripture item. → ← move to the next /
+// previous verse (on air too, if it is on air). Verses already shown are kept under RECENT.
 import * as core from './bible-core.js';
 
-const KEYS_HELP = 'Enter: on air · → ←: next / previous lines · ↓ ↑: recent verses · Esc: off air';
+const KEYS_HELP = 'Enter: on air · → ←: next / previous verse · ↓ ↑: recent verses · Esc: off air';
+const RECENT_OPEN_KEY = 'spxRecentOpen';
 const RECENT_KEY = 'spxRecentVerses';
 const RECENT_MAX = 6;
 
 export function ScriptureDesk(openBrowse) {
     const D = this;
     let el, bible = null, versions = [];
-    let ready = null;          // passage shown on the card
-    let pages = [], page = 0;
-    let live = null;           // { key, page } of what we last sent to air
+    let cur = null;            // chapter listed: { bi, ch }
+    let pages = [], page = 0;  // its verses ({ f0, f17, f1, v }) and the selected one
+    let listKey = '';          // chapter + version drawn in the list
+    let live = null;           // { key } of the verse we last sent to air
     let recent = [], recentIdx = -1;
     let sugg = [], suggIdx = -1;
     let saving = Promise.resolve();
@@ -30,7 +32,8 @@ export function ScriptureDesk(openBrowse) {
         }) || null;
     }
     const onAir = () => { let r = row(); return !!r && r.getAttribute('data-spx-onair') === 'true'; };
-    const isLive = () => onAir() && live && live.key === keyOf(ready) && live.page === page;
+    const selected = () => cur && pages[page] ? { bi: cur.bi, ch: cur.ch, v1: pages[page].v, v2: pages[page].v } : null;
+    const isLive = () => onAir() && !!live && live.key === keyOf(selected());
 
     function writeRow(r, item) {
         Object.keys(item).forEach(k => { let f = r.querySelector('[data-update="' + k + '"]'); if (f) f.value = item[k]; });
@@ -46,15 +49,15 @@ export function ScriptureDesk(openBrowse) {
 
     // ---------- actions ----------
     async function go() {
-        if (!ready || !pages.length) { q('#sdInput').focus(); return; }
+        if (!cur || !pages.length) { q('#sdInput').focus(); return; }
         let r = row();
         if (!r) { render(); return; }
         if (isLive()) return;
         let item = pages[page];
         let wasOnAir = onAir();
         let saved = writeRow(r, item);
-        live = { key: keyOf(ready), page: page };
-        addRecent(ready);
+        live = { key: keyOf(selected()) };
+        addRecent(selected());
         if (wasOnAir) {
             updateItem(r);                       // swap the text on air
         } else {
@@ -77,21 +80,26 @@ export function ScriptureDesk(openBrowse) {
         if (!pages.length) return;
         let n = Math.min(Math.max(page + d, 0), pages.length - 1);
         if (n === page) return;
-        let wasLive = onAir() && live && live.key === keyOf(ready);
+        let wasLive = isLive();
         page = n;
         if (wasLive) {
             let r = row();
             writeRow(r, pages[page]);
-            live = { key: keyOf(ready), page: page };
+            live = { key: keyOf(selected()) };
+            addRecent(selected());
             updateItem(r);
         }
         render();
     }
 
-    function setReady(p, keepPage) {
-        ready = p;
-        pages = p && bible ? core.pagesOf(bible, p) : [];
-        page = keepPage ? Math.min(page, Math.max(pages.length - 1, 0)) : 0;
+    // Show the chapter of passage p with its first verse selected.
+    function setReady(p) {
+        let b = p && bible ? core.bookOf(bible, p.bi) : null;
+        let vs = b && b.c[p.ch - 1];
+        if (!vs) { cur = null; pages = []; page = 0; render(); return; }
+        cur = { bi: p.bi, ch: p.ch };
+        pages = core.pagesOf(bible, { bi: p.bi, ch: p.ch, v1: 1, v2: vs.length });
+        page = Math.max(pages.findIndex(x => x.v >= p.v1), 0);
         render();
     }
 
@@ -106,7 +114,7 @@ export function ScriptureDesk(openBrowse) {
             openBrowse({ search: text });                   // words: search the Bible
             return;
         }
-        if (keyOf(p) === keyOf(ready) && !isLive()) { go(); return; }
+        if (keyOf({ bi: p.bi, ch: p.ch, v1: p.v1, v2: p.v1 }) === keyOf(selected()) && !isLive()) { go(); return; }
         recentIdx = -1;
         closeSuggest();
         setReady(p);
@@ -167,12 +175,12 @@ export function ScriptureDesk(openBrowse) {
         bible = b;
         core.rememberVersion(id);
         q('#sdVersion').value = id;
-        let wasLive = onAir() && live && live.key === keyOf(ready);
-        setReady(ready, true);
+        let wasLive = isLive();
+        setReady(selected());
         if (wasLive && pages.length && !quiet) {
             let r = row();
             writeRow(r, pages[page]);
-            live = { key: keyOf(ready), page: page };
+            live = { key: keyOf(selected()) };
             updateItem(r);
             render();
         }
@@ -189,35 +197,65 @@ export function ScriptureDesk(openBrowse) {
 
     // ---------- rendering ----------
     function render() {
-        let card = q('#sdCard'), r = row();
+        let card = q('#sdCard'), r = row(), list = q('#sdVerses');
         card.className = 'sd-card';
         q('#sdAdd').style.display = 'none';
-        if (!r) {
-            card.classList.add('missing');
-            q('#sdState').textContent = 'NO SCRIPTURE ITEM';
+        if (!r || !pages.length) {
+            listKey = '';
+            if (!r) {
+                card.classList.add('missing');
+                q('#sdState').textContent = 'NO SCRIPTURE ITEM';
+                list.innerHTML = '<div class="sd-empty">Add a Scripture item to this rundown.</div>';
+                q('#sdAdd').style.display = '';
+            } else {
+                q('#sdState').textContent = onAir() ? 'ON AIR' : '';
+                if (onAir()) card.classList.add('onair');
+                list.innerHTML = '<div class="sd-empty">Type a verse above, e.g. John 3:16</div>';
+            }
             q('#sdRef').textContent = '';
-            q('#sdText').textContent = 'Add a Scripture item to this rundown.';
-            q('#sdAdd').style.display = '';
-        } else if (!ready || !pages.length) {
-            q('#sdState').textContent = onAir() ? 'ON AIR' : '';
-            if (onAir()) card.classList.add('onair');
-            q('#sdRef').textContent = '';
-            q('#sdText').textContent = '';
         } else {
-            let item = pages[page];
             let live_ = isLive();
             card.classList.add(live_ ? 'onair' : 'ready');
             q('#sdState').textContent = live_ ? 'ON AIR' : 'READY · Enter';
-            q('#sdRef').textContent = item.f0 + ' · ' + item.f17;
-            q('#sdText').textContent = item.f1;
+            q('#sdRef').textContent = pages[page].f0 + ' · ' + pages[page].f17;
+            renderVerses(live_);
         }
         let multi = pages.length > 1;
-        q('#sdPage').textContent = pages.length ? (page + 1) + '/' + pages.length : '';
+        q('#sdPage').textContent = pages.length ? pages[page].v + '/' + pages[pages.length - 1].v : '';
         q('#sdPrev').disabled = !multi || page === 0;
         q('#sdNext').disabled = !multi || page >= pages.length - 1;
         q('#sdGo').disabled = !r || !pages.length || isLive();
         q('#sdOff').disabled = !onAir();
         renderRecent();
+    }
+
+    // The chapter's verses; the selected one is blue, the one on air red. A click puts a verse on air.
+    function renderVerses(live_) {
+        let list = q('#sdVerses');
+        let key = cur.bi + '.' + cur.ch + '.' + (bible && bible.id);
+        let fresh = key !== listKey;
+        if (fresh) {
+            listKey = key;
+            list.innerHTML = pages.map((x, i) => `<div class="sd-v" data-i="${i}"><sup>${x.v}</sup>${core.esc(x.f1)}</div>`).join('');
+            list.querySelectorAll('.sd-v').forEach(d => {
+                d.onclick = () => { page = +d.dataset.i; if (isLive()) render(); else go(); el.focus(); };
+            });
+        }
+        let liveKey = onAir() && live ? live.key : '';
+        let sel = null;
+        list.querySelectorAll('.sd-v').forEach(d => {
+            let i = +d.dataset.i, k = keyOf({ bi: cur.bi, ch: cur.ch, v1: pages[i].v, v2: pages[i].v });
+            d.classList.toggle('on', i === page && !live_);
+            d.classList.toggle('live', k === liveKey);
+            if (i === page) sel = d;
+        });
+        // keep the selected verse in view (scrolls the list only, never the page)
+        if (sel) {
+            let top = sel.offsetTop, bottom = top + sel.offsetHeight;   // the list is the offset parent
+            if (fresh) list.scrollTop = Math.max(top - 8, 0);
+            else if (top < list.scrollTop) list.scrollTop = top - 8;
+            else if (bottom > list.scrollTop + list.clientHeight) list.scrollTop = bottom - list.clientHeight + 8;
+        }
     }
 
     function renderRecent() {
@@ -231,7 +269,10 @@ export function ScriptureDesk(openBrowse) {
         q('#sdList').querySelectorAll('.sd-item').forEach(d => {
             d.onclick = () => { recentPick(+d.dataset.k, true); el.focus(); };
         });
-        q('#sdClear').style.visibility = recent.length ? 'visible' : 'hidden';
+        let open = localStorage.getItem(RECENT_OPEN_KEY) === '1';
+        q('#sdList').style.display = open ? '' : 'none';
+        q('#sdRecentToggle').textContent = (open ? '▾' : '▸') + ' RECENT' + (recent.length ? ' (' + recent.length + ')' : '');
+        q('#sdClear').style.visibility = open && recent.length ? 'visible' : 'hidden';
     }
 
     // ---------- build ----------
@@ -250,21 +291,20 @@ export function ScriptureDesk(openBrowse) {
             <input id="sdInput" type="text" autocomplete="off" spellcheck="false" placeholder="John 3:16" title="${KEYS_HELP}" />
             <div id="sdSuggest" class="sd-suggest"></div>
           </div>
-          <div id="sdCard" class="sd-card" title="Click (or Enter) to put on air">
-            <div id="sdState" class="sd-state"></div>
-            <div id="sdRef" class="sd-ref"></div>
-            <div id="sdText" class="sd-text"></div>
+          <div id="sdCard" class="sd-card">
+            <div class="sd-card-head"><span id="sdState" class="sd-state"></span><span id="sdRef" class="sd-ref"></span></div>
+            <div id="sdVerses" class="sd-verses" title="Click a verse to put it on air"></div>
             <button id="sdAdd" class="btn bg_blue">ADD A SCRIPTURE ITEM</button>
           </div>
           <div class="sd-controls">
-            <button id="sdPrev" class="btn bg_grey15" title="Previous lines (←)">◀</button>
+            <button id="sdPrev" class="btn bg_grey15" title="Previous verse (←)">◀</button>
             <span id="sdPage" class="sd-page"></span>
-            <button id="sdNext" class="btn bg_grey15" title="Next lines (→)">▶</button>
+            <button id="sdNext" class="btn bg_grey15" title="Next verse (→)">▶</button>
             <button id="sdGo" class="btn bg_green" title="Put on air (Enter)">ON AIR</button>
             <button id="sdOff" class="btn bg_red" title="Take off air (Esc)">OFF</button>
           </div>
           <div class="sd-list-head">
-            <b>RECENT</b>
+            <b id="sdRecentToggle" class="sd-toggle" title="Show / hide the recent verses">▸ RECENT</b>
             <button id="sdClear" class="btn bg_grey15" title="Clear the recent verses">CLEAR</button>
           </div>
           <div id="sdList" class="sd-list"></div>`;
@@ -278,7 +318,10 @@ export function ScriptureDesk(openBrowse) {
         q('#sdNext').onclick = () => step(1);
         q('#sdBrowse').onclick = () => openBrowse({});
         q('#sdVersion').onchange = () => setVersion(q('#sdVersion').value);
-        q('#sdCard').onclick = () => { if (ready && !isLive()) go(); };
+        q('#sdRecentToggle').onclick = () => {
+            localStorage.setItem(RECENT_OPEN_KEY, localStorage.getItem(RECENT_OPEN_KEY) === '1' ? '0' : '1');
+            renderRecent();
+        };
         q('#sdClear').onclick = () => { recent = []; recentIdx = -1; localStorage.removeItem(RECENT_KEY); renderRecent(); };
         q('#sdAdd').onclick = addScriptureItem;
         q('#sdInput').addEventListener('input', refreshSuggest);

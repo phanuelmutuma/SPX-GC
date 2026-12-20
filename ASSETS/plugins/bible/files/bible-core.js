@@ -121,34 +121,11 @@ export function versesOf(bible, p) {
 }
 
 // Split a passage into screens that fit the lower third: [{ f0: reference, f17: version, f1: text }]
-// One verse per screen. A verse longer than MAX_CHARS is split into parts at a
-// sentence (or word) break; each part keeps the verse's reference.
-function splitLong(t) {
-    let parts = [];
-    while (t.length > MAX_CHARS) {
-        // aim for equal parts; cut at the punctuation (else the space) nearest that point
-        let target = t.length / Math.ceil(t.length / MAX_CHARS), best = -1, bestWord = -1;
-        for (let k = 1; k < Math.min(t.length, MAX_CHARS); k++) {
-            if (t[k] !== ' ') continue;
-            if (bestWord < 0 || Math.abs(k - target) < Math.abs(bestWord - target)) bestWord = k;
-            if (/[.,;:!?]/.test(t[k - 1]) && (best < 0 || Math.abs(k - target) < Math.abs(best - target))) best = k;
-        }
-        let cut = best > 0 && Math.abs(best - target) < MAX_CHARS * 0.25 ? best : bestWord > 0 ? bestWord : MAX_CHARS;
-        parts.push(t.slice(0, cut).trim());
-        t = t.slice(cut).trim();
-    }
-    if (t) parts.push(t);
-    return parts;
-}
-
+// One verse per screen, however long (the graphic shrinks the text to fit).
 export function pagesOf(bible, p) {
     let out = [];
     versesOf(bible, p).forEach(x => {
-        splitLong(x.t).forEach(part => out.push({
-            f0: refText(bible, p, x.v, x.v),
-            f17: bible.abbr || '',
-            f1: part
-        }));
+        out.push({ f0: refText(bible, p, x.v, x.v), f17: bible.abbr || '', f1: x.t, v: x.v });
     });
     return out;
 }

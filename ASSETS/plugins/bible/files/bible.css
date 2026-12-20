@@ -266,8 +266,23 @@
     height: 200px; min-height: 0; box-sizing: border-box; margin-bottom: 6px; cursor: default;
     display: flex; flex-direction: column; overflow: hidden;
 }
-#scriptureDesk .sd-card .sd-text { flex: 1 1 auto; min-height: 0; max-height: none; }
-#scriptureDesk .sd-card.ready { cursor: pointer; }
+#scriptureDesk .sd-card { height: 300px; padding: 6px 4px 6px 8px; }
+#scriptureDesk .sd-card.onair { background: #2b313a; }
+#scriptureDesk .sd-card-head { flex: 0 0 auto; display: flex; gap: 8px; align-items: baseline; padding: 0 4px 4px 2px; white-space: nowrap; overflow: hidden; }
+#scriptureDesk .sd-card-head .sd-ref { font-size: 13px; margin: 0; overflow: hidden; text-overflow: ellipsis; }
+/* the chapter's verses */
+#scriptureDesk .sd-verses { flex: 1 1 auto; min-height: 0; overflow-y: auto; position: relative; padding-right: 4px; }
+#scriptureDesk .sd-v {
+    padding: 5px 8px; margin-bottom: 2px; border-radius: 4px; cursor: pointer;
+    font-size: 13px; line-height: 1.4; color: #d3dae3; user-select: none;
+}
+#scriptureDesk .sd-v sup { color: #8fb6ff; font-weight: 700; font-size: 10px; margin-right: 5px; }
+#scriptureDesk .sd-v:hover { background: #343b46; }
+#scriptureDesk .sd-v.on { background: #24518f; color: #fff; }
+#scriptureDesk .sd-v.live { background: #6b2328; color: #fff; box-shadow: inset 4px 0 0 #ff5a5a; }
+#scriptureDesk .sd-v.on sup, #scriptureDesk .sd-v.live sup { color: #fff; }
+#scriptureDesk .sd-toggle { cursor: pointer; user-select: none; }
+#scriptureDesk .sd-toggle:hover { color: #fff; }
 #scriptureDesk .sd-state:empty, #scriptureDesk .sd-ref:empty, #scriptureDesk .sd-text:empty { display: none; }
 #scriptureDesk .sd-list-head { margin-top: 8px; }
 #scriptureDesk .sd-list { max-height: 260px; overflow-y: auto; }
