@@ -479,3 +479,13 @@
 .itemrow[data-core="sermon"] .coreBadge    { background: #c58a12; }
 .itemrow[data-core="scripture"] { border-left-color: #a3324a !important; }
 .itemrow[data-core="scripture"] .coreBadge { background: #a3324a; }
+
+/* CFF: short screens (church PCs, Windows display scaling): tighter rundown rows so
+   all the core items, the preview and PLAY fit without scrolling */
+@media (max-height: 820px) {
+    .itemrow { margin-bottom: 5px !important; }
+    .itemrow #Collapsed { padding: 5px 10px !important; }
+    .itemrow #Collapsed > div:first-child { font-size: 1.25em !important; }
+    .itemrow .truncate { margin-top: 0 !important; margin-bottom: 0.1em !important; }
+    #itemList > .wide:last-child { padding: 0.2em 1em !important; }
+}
