@@ -57,6 +57,16 @@ export async function getBible(id) {
 
 export function forgetBible(id) { delete bibles[id]; }
 
+// Canonical book index (0-65) for a book name in any installed language, or -1.
+export function canonicalIndex(name) {
+    let n = norm(name);
+    if (!n) return -1;
+    let ids = Object.keys(otherNames);
+    let hit = ids.find(i => otherNames[i].indexOf(n) >= 0);
+    if (hit === undefined) hit = ids.find(i => otherNames[i].some(x => x.startsWith(n) && n.length >= 3));
+    return hit === undefined ? -1 : +hit;
+}
+
 export function preferredVersion(list) {
     let want = localStorage.getItem('spxBibleVersion');
     return list.some(v => v.id === want) ? want : (list[0] && list[0].id);

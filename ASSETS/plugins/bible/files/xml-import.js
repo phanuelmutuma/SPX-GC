@@ -14,7 +14,7 @@ function norm(s) {
 }
 
 // Which of the 66 books (0-based) an attribute value names, or -1.
-function bookIndex(value) {
+export function bookIndex(value) {
     if (value === null || value === undefined || value === '') return -1;
     let v = String(value).trim();
     if (/^\d+$/.test(v)) { let n = parseInt(v, 10); return n >= 1 && n <= 66 ? n - 1 : -1; }
@@ -46,7 +46,7 @@ function kids(el, names) {
 }
 
 // Collector: book index -> { name, chapters: Map(c -> Map(v -> text)) }
-function collector() {
+export function collector() {
     let books = new Map(), order = 0;
     return {
         add(bi, name, c, v, text) {

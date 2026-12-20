@@ -280,7 +280,17 @@ module.exports = {
                 html += '<span id="datapreview_' + fieldIndex + '">' + this.shortifyString(fValu) + '</span>';
                 Counter++;
                 break;
-              
+
+              case "textarea": {
+                // first line, plus how many more (e.g. a pill's message list)
+                let lines = String(fValu).split(/\r?\n|\\n/).map(l => l.trim()).filter(Boolean);
+                if (!lines.length) { skip = true; break; }
+                let more = lines.length > 1 ? ' (+' + (lines.length - 1) + ')' : '';
+                html += '<span id="datapreview_' + fieldIndex + '">' + this.shortifyString(lines[0]) + more + '</span>';
+                Counter++;
+                break;
+              }
+
               default:
                 skip = true
                 break;

@@ -25,6 +25,17 @@ and each church PC picks them up with one double-click.
   page is open in the browser.
 - To shut down, close the "SPX server" window.
 
+## The rundown: Loop, Sermon, Scripture
+
+- **Loop pill:** press PLAY once and it stays on, moving through its messages
+  (welcome, socials, announcements). To change them, open the item and edit
+  *Messages*: one per line, written as `Tab text | Main text`.
+- **Sermon pill:** press PLAY when the sermon starts. The loop pauses and the
+  pill moves between the sermon title and who is ministering. Press STOP (or
+  let it time out) and the loop carries on.
+- *Show each message for* and *Between messages* set the speed, and whether
+  the text just changes, animates out and in, or hides for a while.
+
 ## Scripture during the sermon (Scripture desk)
 
 The **SCRIPTURE** box under the preview puts Bible verses on air.
@@ -38,7 +49,7 @@ The **SCRIPTURE** box under the preview puts Bible verses on air.
   it, and **Enter** again to put it on air.
 - The version box (KJV / Swahili / Kikuyu) switches the language, even while a
   verse is on air. **BROWSE** opens the whole Bible for reading, word search and
-  installing your own Bible (XML) on this PC.
+  installing your own Bible (JSON or XML) on this PC.
 
 ## Getting the latest changes
 

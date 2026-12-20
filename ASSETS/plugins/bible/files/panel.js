@@ -2,6 +2,7 @@
 // Scripture item or add new Scripture items to the rundown.
 import { importBibleXml, EN_BOOKS } from './xml-import.js';
 import * as core from './bible-core.js';
+import { importBibleJson } from './json-import.js';
 
 const ROOT = '/plugins/bible/';
 const MAX_CHARS = 330;          // about what fits in the Scripture lower third at full size
@@ -48,7 +49,7 @@ export function BiblePanel(onUse, onVersionsChanged) {
             <select id="bpVersion" title="Bible version"></select>
             <input id="bpSearch" type="text" placeholder="Reference (John 3:16-18, Yohana 3:16, Zaburi 23) or words to search" />
             <button id="bpGo" class="btn bg_blue">FIND</button>
-            <button id="bpInstall" class="btn bg_grey15" title="Install a Bible from your own XML file (stays on this PC)">+ INSTALL</button>
+            <button id="bpInstall" class="btn bg_grey15" title="Install a Bible from your own XML or JSON file (stays on this PC)">+ INSTALL</button>
             <button id="bpClose" class="btn bg_grey15" title="Close (Esc)">✕</button>
           </div>
           <div class="bp-main">
@@ -69,10 +70,10 @@ export function BiblePanel(onUse, onVersionsChanged) {
           <div id="bpLicense" class="bp-license"></div>
           <div id="bpInstallBox" class="bp-install">
             <div class="bp-install-card">
-              <b>Install a Bible from your own XML file</b>
-              <p>Zefania, OSIS, OpenSong, USFX and “Holy Bible XML” files work. The Bible is saved
+              <b>Install a Bible from your own file (JSON or XML)</b>
+              <p>JSON Bibles (books → chapters → verses, or a list of verses) and Zefania, OSIS, OpenSong, USFX and “Holy Bible XML” files work. The Bible is saved
                  <i>only on this PC</i> and is never uploaded to GitHub, so install it on each church PC that needs it.</p>
-              <input id="bpFile" type="file" accept=".xml,text/xml" />
+              <input id="bpFile" type="file" accept=".json,.xml,application/json,text/xml" />
               <label>Name <input id="bpName" type="text" placeholder="New King James Version" /></label>
               <label>Short name (shown on air) <input id="bpAbbr" type="text" placeholder="NKJV" maxlength="24" /></label>
               <div id="bpInstallMsg" class="bp-msg"></div>
@@ -291,8 +292,10 @@ export function BiblePanel(onUse, onVersionsChanged) {
         let reader = new FileReader();
         reader.onload = () => {
             try {
-                pending = importBibleXml(reader.result);
-                if (!q('#bpName').value) q('#bpName').value = pending.name || file.name.replace(/\.xml$/i, '');
+                let text = String(reader.result || '');
+                let isJson = /\.json$/i.test(file.name) || /^\s*[\[{]/.test(text.replace(/^\uFEFF/, ''));
+                pending = isJson ? importBibleJson(text, core.canonicalIndex) : importBibleXml(text);
+                if (!q('#bpName').value) q('#bpName').value = pending.name || file.name.replace(/\.(xml|json)$/i, '');
                 if (!q('#bpAbbr').value) q('#bpAbbr').value = (pending.abbr || '').slice(0, 24);
                 q('#bpInstallMsg').textContent = 'Found ' + pending.books.length + ' books, ' + pending.verses.toLocaleString() + ' verses. Check the names, then INSTALL.';
                 q('#bpDoInstall').disabled = false;

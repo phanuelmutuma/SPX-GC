@@ -57,7 +57,7 @@ function buildPill() {
     document.querySelector('.SPXWindow').innerHTML = PILL_MARKUP;
     if (PILL_LAYOUT === 'scripture') { document.getElementById('gfx').classList.add('scripture'); }
     var hidden = document.getElementById('hiddenSpxData');
-    var ids = LOOK_FIELDS.slice();
+    var ids = LOOK_FIELDS.concat(['f0', 'f1']);   // f0/f1: items saved before the message list
     (window.SPXGCTemplateDefinition.DataFields || []).forEach(function (f) { if (f.field && ids.indexOf(f.field) < 0) ids.push(f.field); });
     ids.forEach(function (id) {
         if (!document.getElementById(id)) { var d = document.createElement('div'); d.id = id; hidden.appendChild(d); }
@@ -73,10 +73,11 @@ function applyFields() {
         if (v) root.style.setProperty(COLOR_FIELDS[id], v);
     });
     root.style.setProperty('--pill-font', FONTS[fieldText('f14')] || FONTS.encode);
-    var kicker = fieldText('f0');
+    var msg = currentMessage();
+    var kicker = msg.tab;
     if (PILL_LAYOUT === 'scripture' && kicker && fieldText('f17')) { kicker += '  \u00b7  ' + fieldText('f17'); }
-    e('text1').innerHTML = htmlDecode(kicker);
-    e('text2').innerHTML = htmlDecode(fieldText('f1')).replace(/\r?\n/g, ' ');
+    e('text1').innerHTML = kicker;
+    e('text2').innerHTML = msg.main.replace(/\r?\n|<br\s*\/?>/gi, ' ');
     e('tab').style.display = kicker === '' ? 'none' : 'block';
     // f12 = logo file, f13 = show/hide (items saved before the logo existed show it)
     var showLogo = fieldText('f13') !== 'hide';
@@ -195,9 +196,78 @@ function runTemplateUpdate() {
     // An UPDATE while on air only changes text/colors; it does not replay the IN.
     if (isOnAir) {
         startLoop();
+        if (!ROT.timer) scheduleRotate();   // e.g. a message was added to a one-message pill
         return;
     }
     setTimeout(runAnimationIN, 40);
+}
+
+// ---------- message list (Loop / Sermon pills) ----------
+// f20 holds one message per line: "Tab text | Main text" (or just the main text).
+// While on air the pill moves to the next message every f21 seconds; f22 says how:
+// "fade" swaps the text, "replay" animates out and in, a number hides it that many seconds.
+var ROT = { idx: 0, timer: null, token: 0, internal: false };
+
+function messages() {
+    // SPX sends text areas HTML-escaped with line breaks as <br>
+    var raw = PILL_LAYOUT === 'strap' ? htmlDecode(fieldText('f20')) : '';
+    var list = raw.split(/\r?\n|<br\s*\/?>/i).map(function (l) { return l.trim(); }).filter(Boolean).map(function (l) {
+        var k = l.indexOf('|');
+        return k >= 0 ? { tab: l.slice(0, k).trim(), main: l.slice(k + 1).trim() } : { tab: '', main: l };
+    });
+    return list.length ? list : [{ tab: htmlDecode(fieldText('f0')), main: htmlDecode(fieldText('f1')) }];
+}
+
+function currentMessage() {
+    var list = messages();
+    if (ROT.idx >= list.length) ROT.idx = 0;
+    return list[ROT.idx];
+}
+
+function clearRotate() {
+    ROT.token++;
+    if (ROT.timer) clearTimeout(ROT.timer);
+    ROT.timer = null;
+}
+
+function scheduleRotate(extraMs) {
+    clearRotate();
+    if (messages().length < 2) return;
+    var t = ROT.token, seconds = parseInt(fieldText('f21'), 10) || 10;
+    ROT.timer = setTimeout(function () { if (t === ROT.token) rotateNext(t); }, seconds * 1000 + (extraMs || 0));
+}
+
+function rotateNext(t) {
+    ROT.timer = null;
+    var mode = fieldText('f22') || 'fade';
+    ROT.idx = (ROT.idx + 1) % messages().length;
+    if (mode === 'fade' && isOnAir) {
+        anime.remove(['#text1', '#text2']);
+        anime({
+            targets: ['#text1', '#text2'], opacity: 0, translateY: '-25%', duration: 280, easing: 'easeInQuad',
+            complete: function () {
+                if (t !== ROT.token) return;
+                applyFields();
+                anime({ targets: ['#text1', '#text2'], opacity: [0, 1], translateY: ['35%', '0%'], duration: 450, easing: 'easeOutQuad' });
+                sweep(900);
+                scheduleRotate();
+            }
+        });
+        return;
+    }
+    // animate out, optionally stay hidden, then come back with the next message
+    var hideMs = mode === 'replay' || mode === 'fade' ? 0 : (parseInt(mode, 10) || 0) * 1000;
+    ROT.internal = true;
+    runAnimationOUT();
+    ROT.internal = false;
+    ROT.timer = setTimeout(function () {
+        if (t !== ROT.token) return;
+        ROT.timer = null;
+        applyFields();
+        ROT.internal = true;
+        runAnimationIN();
+        ROT.internal = false;
+    }, 1200 + hideMs);
 }
 
 function sweep(duration) {
@@ -262,12 +332,15 @@ function prepareStinger() {
 function isSweep() { return fieldText('f16') === 'news-sweep'; }
 
 function runAnimationIN() {
+    if (!ROT.internal) { ROT.idx = 0; applyFields(); }
+    scheduleRotate(1500);                  // count from the end of the IN animation
     if (isStinger()) { runStingerIN(); return; }
     if (isSweep()) { runSweepIN(); return; }
     runAnimationMAIN();
 }
 
 function runAnimationOUT() {
+    if (!ROT.internal) clearRotate();      // STOP from SPX ends the rotation
     if (isStinger()) { runStingerOUT(); return; }
     if (isSweep()) { runSweepOUT(); return; }
     runAnimationOUTMAIN();

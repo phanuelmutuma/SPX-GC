@@ -1,7 +1,7 @@
 {
   "warning": "Modifications done in the SPX will overwrite this file.",
   "copyright": "(c) 2020- SPX Graphics (https://spxgraphics.com)",
-  "updated": "2026-12-20T05:21:25.147Z",
+  "updated": "2026-12-20T05:35:02.325Z",
   "templates": [
     {
       "description": "SHOW LOOK – one look for all lower thirds",
@@ -21,7 +21,7 @@
           "field": "f11",
           "ftype": "dropdown",
           "title": "Color theme",
-          "value": "gold",
+          "value": "christmas",
           "items": [
             {
               "text": "Sunset Orange",
@@ -240,7 +240,7 @@
       "itemID": "1797728501836"
     },
     {
-      "description": "Pill / News lower third (look set by the SHOW LOOK card)",
+      "description": "Pill / News lower third – a list of messages that rotate (look set by the SHOW LOOK card)",
       "playserver": "OVERLAY",
       "playchannel": "1",
       "playlayer": "3",
@@ -251,19 +251,85 @@
       "DataFields": [
         {
           "ftype": "instruction",
-          "value": "Tab text above the main bar (leave it empty to hide the tab). The look (style, color theme, font, entry animation, logo) comes from the SHOW LOOK card at the top of the rundown. Loop: items that are Part of the loop and have an Auto out time play one after another and go back to the first; items marked No (like the sermon) play only when you press PLAY, pause the loop, and the loop carries on when they end."
+          "value": "MESSAGES: one per line, written as  Tab text | Main text  (or just the main text). The pill shows them one after another while it is on air, e.g. a LOOP pill (welcome, socials, announcements) and a SERMON pill (sermon title, who is ministering). The look comes from the SHOW LOOK card. Part of the loop = Yes: it plays by itself and comes back after the sermon or scripture. No: only when you press PLAY; it pauses the loop and the loop carries on when you STOP it."
         },
         {
-          "field": "f0",
-          "ftype": "textfield",
-          "title": "Tab text",
-          "value": "Welcome to CFF Thika Kisii Estate"
+          "field": "f20",
+          "ftype": "textarea",
+          "title": "Messages (one per line:  Tab text | Main text)",
+          "value": "Welcome to CFF Thika Kisii Estate | We're Glad You're Watching\nFind us on Social @cffthikakisiiestate | Text/Call/WhatsApp 0721 765 650"
         },
         {
-          "field": "f1",
-          "ftype": "textfield",
-          "title": "Main text",
-          "value": "We're Glad You're Watching"
+          "field": "f21",
+          "ftype": "dropdown",
+          "title": "Show each message for",
+          "value": "30",
+          "items": [
+            {
+              "text": "6 seconds",
+              "value": "6"
+            },
+            {
+              "text": "8 seconds",
+              "value": "8"
+            },
+            {
+              "text": "10 seconds",
+              "value": "10"
+            },
+            {
+              "text": "15 seconds",
+              "value": "15"
+            },
+            {
+              "text": "20 seconds",
+              "value": "20"
+            },
+            {
+              "text": "30 seconds",
+              "value": "30"
+            },
+            {
+              "text": "45 seconds",
+              "value": "45"
+            },
+            {
+              "text": "1 minute",
+              "value": "60"
+            }
+          ]
+        },
+        {
+          "field": "f22",
+          "ftype": "dropdown",
+          "title": "Between messages",
+          "value": "fade",
+          "items": [
+            {
+              "text": "Change the text (stays on screen)",
+              "value": "fade"
+            },
+            {
+              "text": "Animate out and in again",
+              "value": "replay"
+            },
+            {
+              "text": "Hide for 30 seconds",
+              "value": "30"
+            },
+            {
+              "text": "Hide for 1 minute",
+              "value": "60"
+            },
+            {
+              "text": "Hide for 2 minutes",
+              "value": "120"
+            },
+            {
+              "text": "Hide for 5 minutes",
+              "value": "300"
+            }
+          ]
         },
         {
           "field": "inloop",
@@ -285,7 +351,7 @@
           "field": "autoout",
           "ftype": "dropdown",
           "title": "Auto out",
-          "value": "60000",
+          "value": "manual",
           "items": [
             {
               "text": "Manual (stay until STOP)",
@@ -341,10 +407,10 @@
       "onair": "false",
       "imported": "1797728495520",
       "relpath": "/custom/Geo_LowerThirds_1.0/PILL_STRAP.html",
-      "itemID": "1797728501837"
+      "itemID": "1797744519907"
     },
     {
-      "description": "Pill / News lower third (look set by the SHOW LOOK card)",
+      "description": "Pill / News lower third – a list of messages that rotate (look set by the SHOW LOOK card)",
       "playserver": "OVERLAY",
       "playchannel": "1",
       "playlayer": "3",
@@ -355,123 +421,85 @@
       "DataFields": [
         {
           "ftype": "instruction",
-          "value": "Tab text above the main bar (leave it empty to hide the tab). The look (style, color theme, font, entry animation, logo) comes from the SHOW LOOK card at the top of the rundown. Loop: items that are Part of the loop and have an Auto out time play one after another and go back to the first; items marked No (like the sermon) play only when you press PLAY, pause the loop, and the loop carries on when they end."
+          "value": "MESSAGES: one per line, written as  Tab text | Main text  (or just the main text). The pill shows them one after another while it is on air, e.g. a LOOP pill (welcome, socials, announcements) and a SERMON pill (sermon title, who is ministering). The look comes from the SHOW LOOK card. Part of the loop = Yes: it plays by itself and comes back after the sermon or scripture. No: only when you press PLAY; it pauses the loop and the loop carries on when you STOP it."
         },
         {
-          "field": "f0",
-          "ftype": "textfield",
-          "title": "Tab text",
-          "value": "Find us on Social @cffthikakisiiestate"
+          "field": "f20",
+          "ftype": "textarea",
+          "title": "Messages (one per line:  Tab text | Main text)",
+          "value": "Today's Sermon | The Power of Thanksgiving\nMinistering | Rev. John Njenga"
         },
         {
-          "field": "f1",
-          "ftype": "textfield",
-          "title": "Main text",
-          "value": "Text/Call/WhatsApp 0721 765 650"
-        },
-        {
-          "field": "inloop",
+          "field": "f21",
           "ftype": "dropdown",
-          "title": "Part of the loop",
-          "value": "loop",
+          "title": "Show each message for",
+          "value": "60",
           "items": [
             {
-              "text": "Yes – rotates with the other loop items",
-              "value": "loop"
+              "text": "6 seconds",
+              "value": "6"
             },
             {
-              "text": "No – only when I press PLAY (e.g. sermon)",
-              "value": "manual"
+              "text": "8 seconds",
+              "value": "8"
+            },
+            {
+              "text": "10 seconds",
+              "value": "10"
+            },
+            {
+              "text": "15 seconds",
+              "value": "15"
+            },
+            {
+              "text": "20 seconds",
+              "value": "20"
+            },
+            {
+              "text": "30 seconds",
+              "value": "30"
+            },
+            {
+              "text": "45 seconds",
+              "value": "45"
+            },
+            {
+              "text": "1 minute",
+              "value": "60"
             }
           ]
         },
         {
-          "field": "autoout",
+          "field": "f22",
           "ftype": "dropdown",
-          "title": "Auto out",
-          "value": "60000",
+          "title": "Between messages",
+          "value": "replay",
           "items": [
             {
-              "text": "Manual (stay until STOP)",
-              "value": "manual"
+              "text": "Change the text (stays on screen)",
+              "value": "fade"
             },
             {
-              "text": "After 5 seconds",
-              "value": "5000"
+              "text": "Animate out and in again",
+              "value": "replay"
             },
             {
-              "text": "After 8 seconds",
-              "value": "8000"
+              "text": "Hide for 30 seconds",
+              "value": "30"
             },
             {
-              "text": "After 10 seconds",
-              "value": "10000"
+              "text": "Hide for 1 minute",
+              "value": "60"
             },
             {
-              "text": "After 15 seconds",
-              "value": "15000"
+              "text": "Hide for 2 minutes",
+              "value": "120"
             },
             {
-              "text": "After 20 seconds",
-              "value": "20000"
-            },
-            {
-              "text": "After 30 seconds",
-              "value": "30000"
-            },
-            {
-              "text": "After 1 minute",
-              "value": "60000"
+              "text": "Hide for 5 minutes",
+              "value": "300"
             }
           ]
-        },
-        {
-          "field": "autonext",
-          "ftype": "dropdown",
-          "title": "When it ends",
-          "value": "next",
-          "items": [
-            {
-              "text": "Carry on (next loop item, or back to the loop)",
-              "value": "next"
-            },
-            {
-              "text": "Just go off air",
-              "value": "stop"
-            }
-          ]
-        }
-      ],
-      "onair": "false",
-      "imported": "1797728495520",
-      "relpath": "/custom/Geo_LowerThirds_1.0/PILL_STRAP.html",
-      "itemID": "1797737569361"
-    },
-    {
-      "description": "Pill / News lower third (look set by the SHOW LOOK card)",
-      "playserver": "OVERLAY",
-      "playchannel": "1",
-      "playlayer": "3",
-      "webplayout": "3",
-      "out": "manual",
-      "dataformat": "json",
-      "uicolor": "3",
-      "DataFields": [
-        {
-          "ftype": "instruction",
-          "value": "Tab text above the main bar (leave it empty to hide the tab). The look (style, color theme, font, entry animation, logo) comes from the SHOW LOOK card at the top of the rundown. Loop: items that are Part of the loop and have an Auto out time play one after another and go back to the first; items marked No (like the sermon) play only when you press PLAY, pause the loop, and the loop carries on when they end."
-        },
-        {
-          "field": "f0",
-          "ftype": "textfield",
-          "title": "Tab text",
-          "value": "Today's Sermon"
-        },
-        {
-          "field": "f1",
-          "ftype": "textfield",
-          "title": "Main text",
-          "value": "The Power of Thanksgiving"
         },
         {
           "field": "inloop",
@@ -549,7 +577,7 @@
       "onair": "false",
       "imported": "1797728495520",
       "relpath": "/custom/Geo_LowerThirds_1.0/PILL_STRAP.html",
-      "itemID": "1797737569360"
+      "itemID": "1797744519908"
     },
     {
       "description": "Scripture lower third (reference + verse, look set by the SHOW LOOK card)",
@@ -569,7 +597,7 @@
           "field": "f0",
           "ftype": "textfield",
           "title": "Reference",
-          "value": "Isaiah 1:18"
+          "value": "John 3:16"
         },
         {
           "field": "f17",
@@ -581,7 +609,7 @@
           "field": "f1",
           "ftype": "textarea",
           "title": "Verse",
-          "value": "Come now, and let us reason together, saith the LORD: though your sins be as scarlet, they shall be as white as snow; though they be red like crimson, they shall be as wool."
+          "value": "For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life."
         },
         {
           "field": "inloop",

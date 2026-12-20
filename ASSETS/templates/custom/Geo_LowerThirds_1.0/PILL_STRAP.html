@@ -11,7 +11,7 @@
     <script>
         window.PILL_LAYOUT = 'strap';
         window.SPXGCTemplateDefinition = {
-            "description": "Pill / News lower third (look set by the SHOW LOOK card)",
+            "description": "Pill / News lower third – a list of messages that rotate (look set by the SHOW LOOK card)",
             "playserver": "OVERLAY",
             "playchannel": "1",
             "playlayer": "3",
@@ -22,19 +22,43 @@
             "DataFields": [
                 {
                     "ftype": "instruction",
-                    "value": "Tab text above the main bar (leave it empty to hide the tab). The look (style, color theme, font, entry animation, logo) comes from the SHOW LOOK card at the top of the rundown. Loop: items that are Part of the loop and have an Auto out time play one after another and go back to the first; items marked No (like the sermon) play only when you press PLAY, pause the loop, and the loop carries on when they end."
+                    "value": "MESSAGES: one per line, written as  Tab text | Main text  (or just the main text). The pill shows them one after another while it is on air, e.g. a LOOP pill (welcome, socials, announcements) and a SERMON pill (sermon title, who is ministering). The look comes from the SHOW LOOK card. Part of the loop = Yes: it plays by itself and comes back after the sermon or scripture. No: only when you press PLAY; it pauses the loop and the loop carries on when you STOP it."
                 },
                 {
-                    "field": "f0",
-                    "ftype": "textfield",
-                    "title": "Tab text",
-                    "value": "Welcome to CFF Thika Kisii Estate"
+                    "field": "f20",
+                    "ftype": "textarea",
+                    "title": "Messages (one per line:  Tab text | Main text)",
+                    "value": "Welcome to CFF Thika Kisii Estate | We're Glad You're Watching\nFind us on Social @cffthikakisiiestate | Text/Call/WhatsApp 0721 765 650"
                 },
                 {
-                    "field": "f1",
-                    "ftype": "textfield",
-                    "title": "Main text",
-                    "value": "We're Glad You're Here"
+                    "field": "f21",
+                    "ftype": "dropdown",
+                    "title": "Show each message for",
+                    "value": "10",
+                    "items": [
+                        { "text": "6 seconds", "value": "6" },
+                        { "text": "8 seconds", "value": "8" },
+                        { "text": "10 seconds", "value": "10" },
+                        { "text": "15 seconds", "value": "15" },
+                        { "text": "20 seconds", "value": "20" },
+                        { "text": "30 seconds", "value": "30" },
+                        { "text": "45 seconds", "value": "45" },
+                        { "text": "1 minute", "value": "60" }
+                    ]
+                },
+                {
+                    "field": "f22",
+                    "ftype": "dropdown",
+                    "title": "Between messages",
+                    "value": "fade",
+                    "items": [
+                        { "text": "Change the text (stays on screen)", "value": "fade" },
+                        { "text": "Animate out and in again", "value": "replay" },
+                        { "text": "Hide for 30 seconds", "value": "30" },
+                        { "text": "Hide for 1 minute", "value": "60" },
+                        { "text": "Hide for 2 minutes", "value": "120" },
+                        { "text": "Hide for 5 minutes", "value": "300" }
+                    ]
                 },
                 {
                     "field": "inloop",
