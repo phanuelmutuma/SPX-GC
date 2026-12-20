@@ -338,6 +338,18 @@ export function ScriptureDesk(openBrowse) {
         q('#sdTabScripture').onclick = () => showTab('scripture');
         q('#sdTabSongs').onclick = () => showTab('songs');
         showTab(localStorage.getItem(TAB_KEY) === 'songs' ? 'songs' : 'scripture', true);
+        // clicking the rundown's Scripture or Song item shows its tab (the rundown keeps the keys)
+        document.addEventListener('mousedown', ev => {
+            let r = ev.target.closest && ev.target.closest('.itemrow');
+            if (!r) return;
+            let rp = r.querySelector('[name="RundownItem[relpath]"]');
+            let path = rp ? rp.value.replace(/\\/g, '/') : '';
+            let want = /\/SONG\.html?$/i.test(path) ? 'songs' : /\/SCRIPTURE\.html?$/i.test(path) ? 'scripture' : '';
+            if (want && want !== tab) {
+                showTab(want, true);
+                if (want === 'songs') songsDesk.shown();
+            }
+        }, true);
 
         el.addEventListener('keydown', onKey);
         el.addEventListener('keyup', e => e.stopPropagation());

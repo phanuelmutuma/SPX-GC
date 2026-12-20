@@ -47,10 +47,16 @@ function buildSong() {
     });
 }
 
-// oneLine (the full-width band): the lines run on as one, with a small divider between them
+// oneLine (the full-width band): the lines run on as one sentence, joined with full stops
 function linesHtml(text, oneLine) {
     var parts = text.split(/\r?\n|<br\s*\/?>/i).map(function (l) { return l.trim(); }).filter(Boolean).map(escHtml);
-    if (oneLine) return '<span class="line">' + parts.join('<span class="sep">/</span>') + '</span>';
+    if (oneLine) {
+        // one sentence: each line but the last ends with a full stop (. ! ? stay as they are)
+        return '<span class="line">' + parts.map(function (l, i) {
+            if (i === parts.length - 1 || /[.!?…]["'”’)]*$/.test(l)) return l;
+            return l.replace(/[,;:\-–—\s]+$/, '') + '.';
+        }).join(' ') + '</span>';
+    }
     return parts.map(function (l) { return '<span class="line">' + l + '</span>'; }).join('');
 }
 
