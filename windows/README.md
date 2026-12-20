@@ -1,0 +1,46 @@
+# SPX on the church Windows PCs
+
+Each church PC runs its own copy of SPX, taken from this GitHub repository.
+Changes are made on the main (Mac) machine, committed and pushed to GitHub,
+and each church PC picks them up with one double-click.
+
+## First-time setup (once per PC)
+
+1. Copy `Install SPX.bat` to the PC (USB stick, or download it from this
+   folder on GitHub) and double-click it.
+   - It installs Git and Node.js if they are missing (using `winget`), downloads
+     SPX into `C:\SPX-GC`, installs its packages, and puts **Start SPX** and
+     **Update SPX** shortcuts on the desktop.
+   - If the repository is private, Git opens a GitHub sign-in window the first
+     time. Sign in once and it is remembered.
+2. Double-click **Start SPX** on the desktop.
+   - The first time, Windows Firewall may ask about Node.js. Allow it on
+     **private networks** if CasparCG, OBS or another PC needs to reach SPX.
+
+## Every service
+
+- Double-click **Start SPX**. A black "SPX server" window opens. **Keep it
+  open**. The browser opens the **Service Rundown** after a few seconds.
+- The loop (items that play one after another) only runs while the controller
+  page is open in the browser.
+- To shut down, close the "SPX server" window.
+
+## Getting the latest changes
+
+1. Close the "SPX server" window (Update refuses to run while SPX is open).
+2. Double-click **Update SPX**.
+3. Start SPX again.
+
+The update replaces this PC's projects and rundowns with the latest ones from
+GitHub, so the main machine is the place to make lasting changes. Before
+updating, the PC's current projects are backed up to
+`%USERPROFILE%\SPX-backups\DATAROOT-<date-time>`. New rundowns created only on
+this PC are kept.
+
+## Showing the graphics
+
+- **SPX's own renderer, OBS or vMix browser source:** use
+  `http://localhost:5656/renderer` (or the PC's IP address instead of
+  `localhost` from another machine).
+- **CasparCG:** add the server under SPX's application config as usual.
+  CasparCG 2.4 or newer is recommended for the Pill / News lower thirds.

@@ -1,0 +1,1252 @@
+{
+  "warning": "Modifications done in the SPX will overwrite this file.",
+  "copyright": "(c) 2020- SPX Graphics (https://spxgraphics.com)",
+  "updated": "2026-12-20T04:15:20.070Z",
+  "templates": [
+    {
+      "description": "SHOW LOOK – one look for all Pill/News lower thirds",
+      "playserver": "-",
+      "playchannel": "1",
+      "playlayer": "19",
+      "webplayout": "-",
+      "out": "none",
+      "dataformat": "json",
+      "uicolor": "5",
+      "DataFields": [
+        {
+          "ftype": "instruction",
+          "value": "This card is not a graphic: playing it does nothing. Set the style, color theme, font, entry animation and logo here once. Every lower third in this rundown whose Look is “Use the Show Look card” follows these settings the next time it plays (or on UPDATE). Remember to SAVE this card after changing it."
+        },
+        {
+          "field": "f11",
+          "ftype": "dropdown",
+          "title": "Color theme",
+          "value": "gold",
+          "items": [
+            {
+              "text": "Sunset Orange",
+              "value": "orange"
+            },
+            {
+              "text": "Royal Blue",
+              "value": "blue"
+            },
+            {
+              "text": "Emerald Green",
+              "value": "green"
+            },
+            {
+              "text": "Royal Purple",
+              "value": "purple"
+            },
+            {
+              "text": "Crimson Red",
+              "value": "red"
+            },
+            {
+              "text": "Gold",
+              "value": "gold"
+            },
+            {
+              "text": "Teal",
+              "value": "teal"
+            },
+            {
+              "text": "Charcoal",
+              "value": "charcoal"
+            },
+            {
+              "text": "Christmas (with snow)",
+              "value": "christmas"
+            },
+            {
+              "text": "Christmas Tree (tree + snow)",
+              "value": "tree"
+            },
+            {
+              "text": "CFF Church colors",
+              "value": "cff"
+            },
+            {
+              "text": "Custom (use colors below)",
+              "value": "custom"
+            }
+          ]
+        },
+        {
+          "field": "f16",
+          "ftype": "dropdown",
+          "title": "Style",
+          "value": "news-glossy",
+          "items": [
+            {
+              "text": "Pill (rounded)",
+              "value": "pill"
+            },
+            {
+              "text": "News – Glossy bar",
+              "value": "news-glossy"
+            },
+            {
+              "text": "News – White plate",
+              "value": "news-white"
+            },
+            {
+              "text": "News – Layered slabs",
+              "value": "news-slabs"
+            },
+            {
+              "text": "News – Sweep bar (head block + strip)",
+              "value": "news-sweep"
+            }
+          ]
+        },
+        {
+          "field": "f15",
+          "ftype": "dropdown",
+          "title": "Entry animation",
+          "value": "stinger",
+          "items": [
+            {
+              "text": "Smooth slide",
+              "value": "smooth"
+            },
+            {
+              "text": "News stinger",
+              "value": "stinger"
+            }
+          ]
+        },
+        {
+          "field": "f14",
+          "ftype": "dropdown",
+          "title": "Font",
+          "value": "encode",
+          "items": [
+            {
+              "text": "Encode Sans Black (wide, heavy)",
+              "value": "encode"
+            },
+            {
+              "text": "Montserrat Bold",
+              "value": "montserrat"
+            }
+          ]
+        },
+        {
+          "field": "f13",
+          "ftype": "dropdown",
+          "title": "Logo",
+          "value": "hide",
+          "items": [
+            {
+              "text": "Show",
+              "value": "show"
+            },
+            {
+              "text": "Hide",
+              "value": "hide"
+            }
+          ]
+        },
+        {
+          "field": "f12",
+          "ftype": "filelist",
+          "title": "Logo image",
+          "assetfolder": "./images/",
+          "extension": "png",
+          "value": "./images/cff-logo.png"
+        },
+        {
+          "ftype": "divider",
+          "title": "Custom colors (only when theme is Custom)"
+        },
+        {
+          "field": "f2",
+          "ftype": "color",
+          "title": "Tab color (left)",
+          "value": "rgba(255, 176, 32, 1)"
+        },
+        {
+          "field": "f3",
+          "ftype": "color",
+          "title": "Tab color (right)",
+          "value": "rgba(255, 94, 0, 1)"
+        },
+        {
+          "field": "f4",
+          "ftype": "color",
+          "title": "Bar color 1 (dark start)",
+          "value": "rgba(46, 4, 4, 1)"
+        },
+        {
+          "field": "f5",
+          "ftype": "color",
+          "title": "Bar color 2 (middle)",
+          "value": "rgba(122, 10, 6, 1)"
+        },
+        {
+          "field": "f6",
+          "ftype": "color",
+          "title": "Bar color 3 (bright)",
+          "value": "rgba(255, 78, 0, 1)"
+        },
+        {
+          "field": "f7",
+          "ftype": "color",
+          "title": "Accent (bar end)",
+          "value": "rgba(255, 196, 140, 1)"
+        },
+        {
+          "field": "f8",
+          "ftype": "color",
+          "title": "Outline",
+          "value": "rgba(255, 255, 255, 0.92)"
+        },
+        {
+          "field": "f9",
+          "ftype": "color",
+          "title": "Text color",
+          "value": "rgba(255, 255, 255, 1)"
+        },
+        {
+          "field": "f10",
+          "ftype": "dropdown",
+          "title": "Shine loop while on air",
+          "value": "6",
+          "items": [
+            {
+              "text": "Off",
+              "value": "0"
+            },
+            {
+              "text": "Every 4 s",
+              "value": "4"
+            },
+            {
+              "text": "Every 6 s",
+              "value": "6"
+            },
+            {
+              "text": "Every 10 s",
+              "value": "10"
+            }
+          ]
+        }
+      ],
+      "onair": "false",
+      "imported": "1797728495520",
+      "relpath": "/custom/Geo_LowerThirds_1.0/SHOW_LOOK.html",
+      "itemID": "1797728501836"
+    },
+    {
+      "description": "Pill lower third (tab + gradient bar, custom colors)",
+      "playserver": "OVERLAY",
+      "playchannel": "1",
+      "playlayer": "3",
+      "webplayout": "3",
+      "out": "manual",
+      "dataformat": "json",
+      "uicolor": "3",
+      "DataFields": [
+        {
+          "ftype": "instruction",
+          "value": "Top tab + main bar. Leave the tab text empty to hide the tab. Look: “Use the Show Look card” takes style, color theme, font, entry animation, logo and colors from the SHOW LOOK card in this rundown, so you set them once for the whole show. Pick “This item’s own settings” to use the settings on this item instead. Changes apply on air with UPDATE. Loop: items marked “Part of the loop” with an Auto out time play one after another and go back to the first. Items marked “No” (like the sermon) are skipped; playing one pauses the loop, and when it ends the loop carries on."
+        },
+        {
+          "field": "f0",
+          "ftype": "textfield",
+          "title": "Tab text",
+          "value": "Welcome to CFF Thika Kisii Estate"
+        },
+        {
+          "field": "f1",
+          "ftype": "textfield",
+          "title": "Main text",
+          "value": "We're Glad You're Watching"
+        },
+        {
+          "field": "look",
+          "ftype": "dropdown",
+          "title": "Look (style, theme, font, entry, logo)",
+          "value": "show",
+          "items": [
+            {
+              "text": "Use the Show Look card",
+              "value": "show"
+            },
+            {
+              "text": "This item’s own settings below",
+              "value": "own"
+            }
+          ]
+        },
+        {
+          "field": "f11",
+          "ftype": "dropdown",
+          "title": "Color theme",
+          "value": "blue",
+          "items": [
+            {
+              "text": "Sunset Orange",
+              "value": "orange"
+            },
+            {
+              "text": "Royal Blue",
+              "value": "blue"
+            },
+            {
+              "text": "Emerald Green",
+              "value": "green"
+            },
+            {
+              "text": "Royal Purple",
+              "value": "purple"
+            },
+            {
+              "text": "Crimson Red",
+              "value": "red"
+            },
+            {
+              "text": "Gold",
+              "value": "gold"
+            },
+            {
+              "text": "Teal",
+              "value": "teal"
+            },
+            {
+              "text": "Charcoal",
+              "value": "charcoal"
+            },
+            {
+              "text": "Christmas (with snow)",
+              "value": "christmas"
+            },
+            {
+              "text": "Christmas Tree (tree + snow)",
+              "value": "tree"
+            },
+            {
+              "text": "CFF Church colors",
+              "value": "cff"
+            },
+            {
+              "text": "Custom (use colors below)",
+              "value": "custom"
+            }
+          ]
+        },
+        {
+          "field": "f16",
+          "ftype": "dropdown",
+          "title": "Style",
+          "value": "pill",
+          "items": [
+            {
+              "text": "Pill (rounded)",
+              "value": "pill"
+            },
+            {
+              "text": "News – Glossy bar",
+              "value": "news-glossy"
+            },
+            {
+              "text": "News – White plate",
+              "value": "news-white"
+            },
+            {
+              "text": "News – Layered slabs",
+              "value": "news-slabs"
+            },
+            {
+              "text": "News – Sweep bar (head block + strip)",
+              "value": "news-sweep"
+            }
+          ]
+        },
+        {
+          "field": "f15",
+          "ftype": "dropdown",
+          "title": "Entry animation",
+          "value": "smooth",
+          "items": [
+            {
+              "text": "Smooth slide",
+              "value": "smooth"
+            },
+            {
+              "text": "News stinger",
+              "value": "stinger"
+            }
+          ]
+        },
+        {
+          "field": "inloop",
+          "ftype": "dropdown",
+          "title": "Part of the loop",
+          "value": "loop",
+          "items": [
+            {
+              "text": "Yes – rotates with the other loop items",
+              "value": "loop"
+            },
+            {
+              "text": "No – only when I press PLAY (e.g. sermon)",
+              "value": "manual"
+            }
+          ]
+        },
+        {
+          "field": "autoout",
+          "ftype": "dropdown",
+          "title": "Auto out",
+          "value": "10000",
+          "items": [
+            {
+              "text": "Manual (stay until STOP)",
+              "value": "manual"
+            },
+            {
+              "text": "After 5 seconds",
+              "value": "5000"
+            },
+            {
+              "text": "After 8 seconds",
+              "value": "8000"
+            },
+            {
+              "text": "After 10 seconds",
+              "value": "10000"
+            },
+            {
+              "text": "After 15 seconds",
+              "value": "15000"
+            },
+            {
+              "text": "After 20 seconds",
+              "value": "20000"
+            },
+            {
+              "text": "After 30 seconds",
+              "value": "30000"
+            },
+            {
+              "text": "After 1 minute",
+              "value": "60000"
+            }
+          ]
+        },
+        {
+          "field": "autonext",
+          "ftype": "dropdown",
+          "title": "When it ends",
+          "value": "next",
+          "items": [
+            {
+              "text": "Carry on (next loop item, or back to the loop)",
+              "value": "next"
+            },
+            {
+              "text": "Just go off air",
+              "value": "stop"
+            }
+          ]
+        },
+        {
+          "field": "f14",
+          "ftype": "dropdown",
+          "title": "Font",
+          "value": "encode",
+          "items": [
+            {
+              "text": "Encode Sans Black (wide, heavy)",
+              "value": "encode"
+            },
+            {
+              "text": "Montserrat Bold",
+              "value": "montserrat"
+            }
+          ]
+        },
+        {
+          "field": "f13",
+          "ftype": "dropdown",
+          "title": "Logo",
+          "value": "hide",
+          "items": [
+            {
+              "text": "Show",
+              "value": "show"
+            },
+            {
+              "text": "Hide",
+              "value": "hide"
+            }
+          ]
+        },
+        {
+          "field": "f12",
+          "ftype": "filelist",
+          "title": "Logo image",
+          "assetfolder": "./images/",
+          "extension": "png",
+          "value": "./images/cff-logo.png"
+        },
+        {
+          "ftype": "divider",
+          "title": "Custom colors (only when theme is Custom)"
+        },
+        {
+          "field": "f2",
+          "ftype": "color",
+          "title": "Tab color (left)",
+          "value": "rgba(255, 176, 32, 1)"
+        },
+        {
+          "field": "f3",
+          "ftype": "color",
+          "title": "Tab color (right)",
+          "value": "rgba(255, 94, 0, 1)"
+        },
+        {
+          "field": "f4",
+          "ftype": "color",
+          "title": "Bar color 1 (dark start)",
+          "value": "rgba(46, 4, 4, 1)"
+        },
+        {
+          "field": "f5",
+          "ftype": "color",
+          "title": "Bar color 2 (middle)",
+          "value": "rgba(122, 10, 6, 1)"
+        },
+        {
+          "field": "f6",
+          "ftype": "color",
+          "title": "Bar color 3 (bright)",
+          "value": "rgba(255, 78, 0, 1)"
+        },
+        {
+          "field": "f7",
+          "ftype": "color",
+          "title": "Accent (bar end)",
+          "value": "rgba(255, 196, 140, 1)"
+        },
+        {
+          "field": "f8",
+          "ftype": "color",
+          "title": "Outline",
+          "value": "rgba(255, 255, 255, 0.92)"
+        },
+        {
+          "field": "f9",
+          "ftype": "color",
+          "title": "Text color",
+          "value": "rgba(255, 255, 255, 1)"
+        },
+        {
+          "field": "f10",
+          "ftype": "dropdown",
+          "title": "Shine loop while on air",
+          "value": "6",
+          "items": [
+            {
+              "text": "Off",
+              "value": "0"
+            },
+            {
+              "text": "Every 4 s",
+              "value": "4"
+            },
+            {
+              "text": "Every 6 s",
+              "value": "6"
+            },
+            {
+              "text": "Every 10 s",
+              "value": "10"
+            }
+          ]
+        }
+      ],
+      "onair": "false",
+      "imported": "1797728495520",
+      "relpath": "/custom/Geo_LowerThirds_1.0/PILL_STRAP.html",
+      "itemID": "1797728501837"
+    },
+    {
+      "description": "Pill lower third (tab + gradient bar, custom colors)",
+      "playserver": "OVERLAY",
+      "playchannel": "1",
+      "playlayer": "3",
+      "webplayout": "3",
+      "out": "manual",
+      "dataformat": "json",
+      "uicolor": "3",
+      "DataFields": [
+        {
+          "ftype": "instruction",
+          "value": "Top tab + main bar. Leave the tab text empty to hide the tab. Look: “Use the Show Look card” takes style, color theme, font, entry animation, logo and colors from the SHOW LOOK card in this rundown, so you set them once for the whole show. Pick “This item’s own settings” to use the settings on this item instead. Changes apply on air with UPDATE. Loop: items marked “Part of the loop” with an Auto out time play one after another and go back to the first. Items marked “No” (like the sermon) are skipped; playing one pauses the loop, and when it ends the loop carries on."
+        },
+        {
+          "field": "f0",
+          "ftype": "textfield",
+          "title": "Tab text",
+          "value": "Find us on Social @cffthikakisiiestate"
+        },
+        {
+          "field": "f1",
+          "ftype": "textfield",
+          "title": "Main text",
+          "value": "Text/Call/WhatsApp 0721 765 650"
+        },
+        {
+          "field": "look",
+          "ftype": "dropdown",
+          "title": "Look (style, theme, font, entry, logo)",
+          "value": "show",
+          "items": [
+            {
+              "text": "Use the Show Look card",
+              "value": "show"
+            },
+            {
+              "text": "This item’s own settings below",
+              "value": "own"
+            }
+          ]
+        },
+        {
+          "field": "f11",
+          "ftype": "dropdown",
+          "title": "Color theme",
+          "value": "christmas",
+          "items": [
+            {
+              "text": "Sunset Orange",
+              "value": "orange"
+            },
+            {
+              "text": "Royal Blue",
+              "value": "blue"
+            },
+            {
+              "text": "Emerald Green",
+              "value": "green"
+            },
+            {
+              "text": "Royal Purple",
+              "value": "purple"
+            },
+            {
+              "text": "Crimson Red",
+              "value": "red"
+            },
+            {
+              "text": "Gold",
+              "value": "gold"
+            },
+            {
+              "text": "Teal",
+              "value": "teal"
+            },
+            {
+              "text": "Charcoal",
+              "value": "charcoal"
+            },
+            {
+              "text": "Christmas (with snow)",
+              "value": "christmas"
+            },
+            {
+              "text": "Christmas Tree (tree + snow)",
+              "value": "tree"
+            },
+            {
+              "text": "CFF Church colors",
+              "value": "cff"
+            },
+            {
+              "text": "Custom (use colors below)",
+              "value": "custom"
+            }
+          ]
+        },
+        {
+          "field": "f16",
+          "ftype": "dropdown",
+          "title": "Style",
+          "value": "pill",
+          "items": [
+            {
+              "text": "Pill (rounded)",
+              "value": "pill"
+            },
+            {
+              "text": "News – Glossy bar",
+              "value": "news-glossy"
+            },
+            {
+              "text": "News – White plate",
+              "value": "news-white"
+            },
+            {
+              "text": "News – Layered slabs",
+              "value": "news-slabs"
+            },
+            {
+              "text": "News – Sweep bar (head block + strip)",
+              "value": "news-sweep"
+            }
+          ]
+        },
+        {
+          "field": "f15",
+          "ftype": "dropdown",
+          "title": "Entry animation",
+          "value": "stinger",
+          "items": [
+            {
+              "text": "Smooth slide",
+              "value": "smooth"
+            },
+            {
+              "text": "News stinger",
+              "value": "stinger"
+            }
+          ]
+        },
+        {
+          "field": "inloop",
+          "ftype": "dropdown",
+          "title": "Part of the loop",
+          "value": "loop",
+          "items": [
+            {
+              "text": "Yes – rotates with the other loop items",
+              "value": "loop"
+            },
+            {
+              "text": "No – only when I press PLAY (e.g. sermon)",
+              "value": "manual"
+            }
+          ]
+        },
+        {
+          "field": "autoout",
+          "ftype": "dropdown",
+          "title": "Auto out",
+          "value": "10000",
+          "items": [
+            {
+              "text": "Manual (stay until STOP)",
+              "value": "manual"
+            },
+            {
+              "text": "After 5 seconds",
+              "value": "5000"
+            },
+            {
+              "text": "After 8 seconds",
+              "value": "8000"
+            },
+            {
+              "text": "After 10 seconds",
+              "value": "10000"
+            },
+            {
+              "text": "After 15 seconds",
+              "value": "15000"
+            },
+            {
+              "text": "After 20 seconds",
+              "value": "20000"
+            },
+            {
+              "text": "After 30 seconds",
+              "value": "30000"
+            },
+            {
+              "text": "After 1 minute",
+              "value": "60000"
+            }
+          ]
+        },
+        {
+          "field": "autonext",
+          "ftype": "dropdown",
+          "title": "When it ends",
+          "value": "next",
+          "items": [
+            {
+              "text": "Carry on (next loop item, or back to the loop)",
+              "value": "next"
+            },
+            {
+              "text": "Just go off air",
+              "value": "stop"
+            }
+          ]
+        },
+        {
+          "field": "f14",
+          "ftype": "dropdown",
+          "title": "Font",
+          "value": "encode",
+          "items": [
+            {
+              "text": "Encode Sans Black (wide, heavy)",
+              "value": "encode"
+            },
+            {
+              "text": "Montserrat Bold",
+              "value": "montserrat"
+            }
+          ]
+        },
+        {
+          "field": "f13",
+          "ftype": "dropdown",
+          "title": "Logo",
+          "value": "hide",
+          "items": [
+            {
+              "text": "Show",
+              "value": "show"
+            },
+            {
+              "text": "Hide",
+              "value": "hide"
+            }
+          ]
+        },
+        {
+          "field": "f12",
+          "ftype": "filelist",
+          "title": "Logo image",
+          "assetfolder": "./images/",
+          "extension": "png",
+          "value": "./images/cff-logo.png"
+        },
+        {
+          "ftype": "divider",
+          "title": "Custom colors (only when theme is Custom)"
+        },
+        {
+          "field": "f2",
+          "ftype": "color",
+          "title": "Tab color (left)",
+          "value": "rgba(255, 176, 32, 1)"
+        },
+        {
+          "field": "f3",
+          "ftype": "color",
+          "title": "Tab color (right)",
+          "value": "rgba(255, 94, 0, 1)"
+        },
+        {
+          "field": "f4",
+          "ftype": "color",
+          "title": "Bar color 1 (dark start)",
+          "value": "rgba(46, 4, 4, 1)"
+        },
+        {
+          "field": "f5",
+          "ftype": "color",
+          "title": "Bar color 2 (middle)",
+          "value": "rgba(122, 10, 6, 1)"
+        },
+        {
+          "field": "f6",
+          "ftype": "color",
+          "title": "Bar color 3 (bright)",
+          "value": "rgba(255, 78, 0, 1)"
+        },
+        {
+          "field": "f7",
+          "ftype": "color",
+          "title": "Accent (bar end)",
+          "value": "rgba(255, 196, 140, 1)"
+        },
+        {
+          "field": "f8",
+          "ftype": "color",
+          "title": "Outline",
+          "value": "rgba(255, 255, 255, 0.92)"
+        },
+        {
+          "field": "f9",
+          "ftype": "color",
+          "title": "Text color",
+          "value": "rgba(255, 255, 255, 1)"
+        },
+        {
+          "field": "f10",
+          "ftype": "dropdown",
+          "title": "Shine loop while on air",
+          "value": "6",
+          "items": [
+            {
+              "text": "Off",
+              "value": "0"
+            },
+            {
+              "text": "Every 4 s",
+              "value": "4"
+            },
+            {
+              "text": "Every 6 s",
+              "value": "6"
+            },
+            {
+              "text": "Every 10 s",
+              "value": "10"
+            }
+          ]
+        }
+      ],
+      "onair": "false",
+      "imported": "1797728495520",
+      "relpath": "/custom/Geo_LowerThirds_1.0/PILL_STRAP.html",
+      "itemID": "1797737569361"
+    },
+    {
+      "description": "Pill lower third (tab + gradient bar, custom colors)",
+      "playserver": "OVERLAY",
+      "playchannel": "1",
+      "playlayer": "3",
+      "webplayout": "3",
+      "out": "manual",
+      "dataformat": "json",
+      "uicolor": "3",
+      "DataFields": [
+        {
+          "ftype": "instruction",
+          "value": "Top tab + main bar. Leave the tab text empty to hide the tab. Look: “Use the Show Look card” takes style, color theme, font, entry animation, logo and colors from the SHOW LOOK card in this rundown, so you set them once for the whole show. Pick “This item’s own settings” to use the settings on this item instead. Changes apply on air with UPDATE. Loop: items marked “Part of the loop” with an Auto out time play one after another and go back to the first. Items marked “No” (like the sermon) are skipped; playing one pauses the loop, and when it ends the loop carries on."
+        },
+        {
+          "field": "f0",
+          "ftype": "textfield",
+          "title": "Tab text",
+          "value": "Today's Sermon"
+        },
+        {
+          "field": "f1",
+          "ftype": "textfield",
+          "title": "Main text",
+          "value": "The Power of Thanksgiving"
+        },
+        {
+          "field": "look",
+          "ftype": "dropdown",
+          "title": "Look (style, theme, font, entry, logo)",
+          "value": "show",
+          "items": [
+            {
+              "text": "Use the Show Look card",
+              "value": "show"
+            },
+            {
+              "text": "This item’s own settings below",
+              "value": "own"
+            }
+          ]
+        },
+        {
+          "field": "f11",
+          "ftype": "dropdown",
+          "title": "Color theme",
+          "value": "christmas",
+          "items": [
+            {
+              "text": "Sunset Orange",
+              "value": "orange"
+            },
+            {
+              "text": "Royal Blue",
+              "value": "blue"
+            },
+            {
+              "text": "Emerald Green",
+              "value": "green"
+            },
+            {
+              "text": "Royal Purple",
+              "value": "purple"
+            },
+            {
+              "text": "Crimson Red",
+              "value": "red"
+            },
+            {
+              "text": "Gold",
+              "value": "gold"
+            },
+            {
+              "text": "Teal",
+              "value": "teal"
+            },
+            {
+              "text": "Charcoal",
+              "value": "charcoal"
+            },
+            {
+              "text": "Christmas (with snow)",
+              "value": "christmas"
+            },
+            {
+              "text": "Christmas Tree (tree + snow)",
+              "value": "tree"
+            },
+            {
+              "text": "CFF Church colors",
+              "value": "cff"
+            },
+            {
+              "text": "Custom (use colors below)",
+              "value": "custom"
+            }
+          ]
+        },
+        {
+          "field": "f16",
+          "ftype": "dropdown",
+          "title": "Style",
+          "value": "pill",
+          "items": [
+            {
+              "text": "Pill (rounded)",
+              "value": "pill"
+            },
+            {
+              "text": "News – Glossy bar",
+              "value": "news-glossy"
+            },
+            {
+              "text": "News – White plate",
+              "value": "news-white"
+            },
+            {
+              "text": "News – Layered slabs",
+              "value": "news-slabs"
+            },
+            {
+              "text": "News – Sweep bar (head block + strip)",
+              "value": "news-sweep"
+            }
+          ]
+        },
+        {
+          "field": "f15",
+          "ftype": "dropdown",
+          "title": "Entry animation",
+          "value": "stinger",
+          "items": [
+            {
+              "text": "Smooth slide",
+              "value": "smooth"
+            },
+            {
+              "text": "News stinger",
+              "value": "stinger"
+            }
+          ]
+        },
+        {
+          "field": "inloop",
+          "ftype": "dropdown",
+          "title": "Part of the loop",
+          "value": "manual",
+          "items": [
+            {
+              "text": "Yes – rotates with the other loop items",
+              "value": "loop"
+            },
+            {
+              "text": "No – only when I press PLAY (e.g. sermon)",
+              "value": "manual"
+            }
+          ]
+        },
+        {
+          "field": "autoout",
+          "ftype": "dropdown",
+          "title": "Auto out",
+          "value": "60000",
+          "items": [
+            {
+              "text": "Manual (stay until STOP)",
+              "value": "manual"
+            },
+            {
+              "text": "After 5 seconds",
+              "value": "5000"
+            },
+            {
+              "text": "After 8 seconds",
+              "value": "8000"
+            },
+            {
+              "text": "After 10 seconds",
+              "value": "10000"
+            },
+            {
+              "text": "After 15 seconds",
+              "value": "15000"
+            },
+            {
+              "text": "After 20 seconds",
+              "value": "20000"
+            },
+            {
+              "text": "After 30 seconds",
+              "value": "30000"
+            },
+            {
+              "text": "After 1 minute",
+              "value": "60000"
+            }
+          ]
+        },
+        {
+          "field": "autonext",
+          "ftype": "dropdown",
+          "title": "When it ends",
+          "value": "next",
+          "items": [
+            {
+              "text": "Carry on (next loop item, or back to the loop)",
+              "value": "next"
+            },
+            {
+              "text": "Just go off air",
+              "value": "stop"
+            }
+          ]
+        },
+        {
+          "field": "f14",
+          "ftype": "dropdown",
+          "title": "Font",
+          "value": "encode",
+          "items": [
+            {
+              "text": "Encode Sans Black (wide, heavy)",
+              "value": "encode"
+            },
+            {
+              "text": "Montserrat Bold",
+              "value": "montserrat"
+            }
+          ]
+        },
+        {
+          "field": "f13",
+          "ftype": "dropdown",
+          "title": "Logo",
+          "value": "hide",
+          "items": [
+            {
+              "text": "Show",
+              "value": "show"
+            },
+            {
+              "text": "Hide",
+              "value": "hide"
+            }
+          ]
+        },
+        {
+          "field": "f12",
+          "ftype": "filelist",
+          "title": "Logo image",
+          "assetfolder": "./images/",
+          "extension": "png",
+          "value": "./images/cff-logo.png"
+        },
+        {
+          "ftype": "divider",
+          "title": "Custom colors (only when theme is Custom)"
+        },
+        {
+          "field": "f2",
+          "ftype": "color",
+          "title": "Tab color (left)",
+          "value": "rgba(255, 176, 32, 1)"
+        },
+        {
+          "field": "f3",
+          "ftype": "color",
+          "title": "Tab color (right)",
+          "value": "rgba(255, 94, 0, 1)"
+        },
+        {
+          "field": "f4",
+          "ftype": "color",
+          "title": "Bar color 1 (dark start)",
+          "value": "rgba(46, 4, 4, 1)"
+        },
+        {
+          "field": "f5",
+          "ftype": "color",
+          "title": "Bar color 2 (middle)",
+          "value": "rgba(122, 10, 6, 1)"
+        },
+        {
+          "field": "f6",
+          "ftype": "color",
+          "title": "Bar color 3 (bright)",
+          "value": "rgba(255, 78, 0, 1)"
+        },
+        {
+          "field": "f7",
+          "ftype": "color",
+          "title": "Accent (bar end)",
+          "value": "rgba(255, 196, 140, 1)"
+        },
+        {
+          "field": "f8",
+          "ftype": "color",
+          "title": "Outline",
+          "value": "rgba(255, 255, 255, 0.92)"
+        },
+        {
+          "field": "f9",
+          "ftype": "color",
+          "title": "Text color",
+          "value": "rgba(255, 255, 255, 1)"
+        },
+        {
+          "field": "f10",
+          "ftype": "dropdown",
+          "title": "Shine loop while on air",
+          "value": "6",
+          "items": [
+            {
+              "text": "Off",
+              "value": "0"
+            },
+            {
+              "text": "Every 4 s",
+              "value": "4"
+            },
+            {
+              "text": "Every 6 s",
+              "value": "6"
+            },
+            {
+              "text": "Every 10 s",
+              "value": "10"
+            }
+          ]
+        }
+      ],
+      "onair": "false",
+      "imported": "1797728495520",
+      "relpath": "/custom/Geo_LowerThirds_1.0/PILL_STRAP.html",
+      "itemID": "1797737569360"
+    }
+  ],
+  "rundown": "Service Rundown"
+}

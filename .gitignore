@@ -96,3 +96,7 @@ ASSETS/**
 !ASSETS/ExtraFunctions/spx_internal_demo_functions.js
 
 
+
+# Church Windows PC scripts and guide
+!windows/*.bat
+!windows/README.md

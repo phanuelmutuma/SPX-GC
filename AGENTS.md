@@ -10,7 +10,7 @@ SPX Graphics Controller (`spx-gc`) is a single Node.js/Express + Socket.io monol
 - `npm run dev` uses `nodemon.json` so hot reload watches server/UI code only. Runtime writes under `DATAROOT/`, `ASSETS/`, `LOG/`, and `config.json` are ignored and will not restart the server (playing graphics constantly writes rundown JSON). Do not pass unquoted `DATAROOT/*` ignore globs on the command line: the shell expands them and `server.js` treats those directories as a config path (`EISDIR`).
 
 ### Core workflow / hello-world
-Open `http://localhost:5656` → PROJECTS → open `MyFirstProject` → open `MyFirstRundown` (direct URL `http://localhost:5656/gc/MyFirstProject/MyFirstRundown`). Select a rundown item and click the green PLAY button to take a graphic on air (preview renders it and PLAY toggles to red STOP); the "+" button adds template items. A JSON API is available, e.g. `GET /api/v1/version`.
+Open `http://localhost:5656` → PROJECTS → open `CFF Thika Kisii Estate` → open `Service Rundown` (direct URL `http://localhost:5656/gc/CFF%20Thika%20Kisii%20Estate/Service%20Rundown`). Select a rundown item and click the green PLAY button to take a graphic on air (preview renders it and PLAY toggles to red STOP); the "+" button adds template items. A JSON API is available, e.g. `GET /api/v1/version`.
 
 ### Lint / test / build
 - There is no linter configured (no ESLint/Prettier config) and no automated test suite — the `test` script is a placeholder that exits 1. Do not expect `npm test` or a lint command to pass.

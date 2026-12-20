@@ -501,6 +501,83 @@ function AppState(NewState) {
     // **********************************************************************
 } // AppState
 
+// ---- Loop + sermon ("Part of the loop" field, data-update="inloop") ----------
+// Items with inloop = "loop" rotate: when one's auto out ends, the next loop item
+// plays, wrapping from the last back to the first. Items with inloop = "manual"
+// (e.g. the sermon) are skipped by the rotation; playing one pauses the loop, and
+// when it ends (auto out or STOP) the loop resumes after the item it interrupted.
+let pausedLoopRow = null;
+
+function loopMode(row) {
+    let f = row ? row.querySelector('[data-update="inloop"]') : null;
+    return f ? String(f.value).trim() : '';
+}
+
+function nextLoopRow(fromRow) {
+    let rows = Array.from(document.querySelectorAll('.itemrow'));
+    let start = rows.indexOf(fromRow);
+    for (let k = 1; k <= rows.length; k++) {
+        let r = rows[(start + k) % rows.length];
+        if (loopMode(r) === 'loop') { return r; }
+    }
+    return null;
+}
+
+function playAfterOut(row) {
+    // short wait so the current graphic can finish its out animation
+    setTimeout(function () {
+        if (!row || !document.body.contains(row)) { return; }
+        focusRow(row);
+        if (row.getAttribute('data-spx-onair') !== 'true') { playItem(row); }
+    }, 900);
+}
+
+function autoAdvance(itemrow) {
+    // Called when an item's auto out timer ends.
+    let mode = itemrow.querySelector('[data-update="autonext"]');
+    if (!mode || String(mode.value).trim() !== 'next') { return; }
+    let lm = loopMode(itemrow);
+    if (lm === 'manual') { return; } // the STOP of a manual item resumes the loop (see loopOnPlayOrStop)
+    if (lm === 'loop') {
+        playAfterOut(nextLoopRow(itemrow));
+        return;
+    }
+    // templates without the loop field: plain "play the next row"
+    let rows = Array.from(document.querySelectorAll('.itemrow'));
+    playAfterOut(rows[rows.indexOf(itemrow) + 1]);
+} // autoAdvance
+
+function loopOnPlayOrStop(itemrow, command) {
+    if (loopMode(itemrow) !== 'manual') { return; }
+    if (command === 'beforeplay') {
+        // pause the rotation: stop the loop item on air and remember where we were.
+        // Runs before SPX updates button states (SPX itself clears other items on the same layer).
+        document.querySelectorAll('.itemrow').forEach(function (r) {
+            if (r !== itemrow && loopMode(r) === 'loop' && r.getAttribute('data-spx-onair') === 'true') {
+                CancelOutTimerIfRunning(r);
+                r.querySelector('[data-spx-name="icon"]')?.classList.remove('playAuto');
+                // Same output layer: the manual item replaces the graphic, so only the
+                // controller state changes. Different layer: really take it off air.
+                let layer = function (row) {
+                    let w = row.querySelector('[name="RundownItem[webplayout]"]');
+                    let c = row.querySelector('[name="RundownItem[playlayer]"]');
+                    return (w ? w.value : '') + '/' + (c ? c.value : '');
+                };
+                let savedData = data; // playItem works on the global "data" object
+                playItem(r, 'stop', layer(r) === layer(itemrow));
+                data = savedData;
+                pausedLoopRow = r;
+            }
+        });
+    } else if (command === 'stop') {
+        let mode = itemrow.querySelector('[data-update="autonext"]');
+        let resume = !mode || String(mode.value).trim() === 'next';
+        let from = pausedLoopRow;
+        pausedLoopRow = null;
+        if (resume && from) { playAfterOut(nextLoopRow(from)); }
+    }
+} // loopOnPlayOrStop
+
 function CancelOutTimerIfRunning(CURITEM){
     // if item has a running timeout attribute, then stop and clear it
     let TimerID = CURITEM.getAttribute('data-spx-timerid') || '';
@@ -1737,8 +1814,15 @@ function playItem(itemrow='', forcedCommand='', preventPlayout=false) {
     data = {};
     data.datafile      = document.getElementById('datafile').value;
     data.epoch         = itemrow.getAttribute('data-spx-epoch') || 0;
+    if (!forcedCommand && itemrow.getAttribute('data-spx-onair') !== 'true') {
+        loopOnPlayOrStop(itemrow, 'beforeplay');                            // loop + sermon: pause the loop
+        data = {};
+        data.datafile      = document.getElementById('datafile').value;
+        data.epoch         = itemrow.getAttribute('data-spx-epoch') || 0;
+    }
     data.command       = setItemButtonStates(itemrow, forcedCommand);       // update buttons and return command (play/stop/playonce). ForcedCommand (stop) overrides.
     setMasterButtonStates(itemrow, 'from playItem');                        // update master button UI 
+    loopOnPlayOrStop(itemrow, data.command);                                // loop + sermon handling
 
     if (preventPlayout) {
         console.log('Prevent playout flag is set, skipping playout.');
@@ -1852,6 +1936,12 @@ function playItem(itemrow='', forcedCommand='', preventPlayout=false) {
 
     // auto-out trigger UI update (FIXME: verify auto-out works over direct API commands?!)
     let TimeoutAsString = itemrow.querySelector('[name="RundownItem[out]"]').value;
+    // A template field with id "autoout" (e.g. a dropdown of milliseconds or "manual")
+    // lets operators pick the out time per item; it overrides the template's out value.
+    let AutoOutField = itemrow.querySelector('[data-update="autoout"]');
+    if (AutoOutField && String(AutoOutField.value).trim() !== '') {
+        TimeoutAsString = String(AutoOutField.value).trim();
+    }
     // console.log('TimeoutAsString: ', TimeoutAsString);
 
     if (!isNaN(TimeoutAsString)) {
@@ -1865,6 +1955,7 @@ function playItem(itemrow='', forcedCommand='', preventPlayout=false) {
                 var AutoOutTimerID = setTimeout(function () {
                     if (itemrow.getAttribute('data-spx-onair')==='true'){
                         playItem(itemrow, 'stop');
+                        autoAdvance(itemrow);
                     }
                     itemrow.querySelector('[data-spx-name="icon"]').classList.remove('playAuto');
                 }, TimeoutAsInt); 

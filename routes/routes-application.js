@@ -1343,6 +1343,11 @@ router.post('/gc/playout', spxAuth.CheckLogin, async (req, res) => {
 				dataOut.relpathCCG = req.body.relpath.split('.htm')[0]; // casparCG needs template path without extension
 			}
 			preventSave = true;
+			// Live UPDATE: rundown memory holds the saved Show Look card, if this item is in it.
+			let memRundown = global.rundownData;
+			if (memRundown?.templates?.some(t => t.itemID == req.body.epoch)) {
+				applyShowLook(dataOut.fields, memRundown, dataOut.relpath);
+			}
 			// console.log('IF', dataOut);
 		} else {
 			// Normal method of working (or when using directplayout persist request)
@@ -1403,6 +1408,7 @@ router.post('/gc/playout', spxAuth.CheckLogin, async (req, res) => {
 				}
 			});
 			dataOut.fields.push({ 'field': 'epochID', 'value': itemID });
+			applyShowLook(dataOut.fields, RundownData, ItemData.relpath);
 		} // else (ie read from JSON)
 
 		let playOutCommand = "";
@@ -1876,6 +1882,30 @@ router.post('/gc/saveItemChanges', spxAuth.CheckLogin, async (req, res) => {
 
 
 // FUNCTIONS --------------------------------------------------------------------------------------------------
+
+// Show Look: a SHOW_LOOK.html card in a rundown holds one shared look (style, theme,
+// font, entry animation, logo, colors). An item whose "look" field is "show" takes
+// every field the card has, from the first card in the same template folder.
+function applyShowLook(fields, rundown, relpath) {
+	try {
+		if (!Array.isArray(fields) || !rundown?.templates || !relpath) return;
+		let look = fields.find(f => f.field === 'look');
+		if (!look || look.value !== 'show') return;
+		let folder = path.posix.dirname(String(relpath).replace(/\\/g, '/'));
+		let card = rundown.templates.find(t => {
+			let rp = String(t.relpath || '').replace(/\\/g, '/');
+			return /\/SHOW_LOOK\.html?$/i.test(rp) && path.posix.dirname(rp) === folder;
+		});
+		if (!card || !Array.isArray(card.DataFields)) return;
+		card.DataFields.forEach(cardField => {
+			if (!cardField.field || cardField.value === undefined) return;
+			let target = fields.find(f => f.field === cardField.field);
+			if (target) { target.value = spx.cleanUpString(String(cardField.value)); }
+		});
+	} catch (error) {
+		logger.warn('applyShowLook skipped: ' + error);
+	}
+}
 
 // This functions is OGraf specific and handles ograf templates.
 function addOgrafTemplateToProfile(profileData, TemplatePath, showFolder, curFolder, replaceIndex = null) {

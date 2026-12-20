@@ -343,7 +343,7 @@
             if (projectFormat === "OGRAF") {
                 loadTheGraphic("/templates" + manifestPath, renderTarget, incomingData);
             } else {
-                document.getElementById(renderTarget).contentWindow?.update(formattedJSON);
+                document.getElementById(renderTarget).contentWindow?.update?.(formattedJSON);
                 document.getElementById(renderTarget).contentWindow?.play();
             }
         }
@@ -354,9 +354,9 @@
             let renderTarget = setTarget(LayerNro, projectFormat)
             let formattedJSON = formatJSONAndSetDomFields(fieldData, renderTarget);
             if (projectFormat === "OGRAF") {
-                updateItem()
+                graphicInstances[renderTarget]?.updateAction({ data: JSON.parse(formattedJSON || '{}') })
             } else {
-                document.getElementById(renderTarget).contentWindow?.update(formattedJSON);
+                document.getElementById(renderTarget).contentWindow?.update?.(formattedJSON);
             }
         }
 
@@ -497,7 +497,7 @@
                     break;
 
                 case 'updateTemplate':
-                    projectFormat = incomingData.projectFormat || 'OGRAF'; // default value
+                    projectFormat = incomingData.projectFormat || 'SPX'; // default value
                     LayerNro = validateLayerNro(data.webplayout);
                     setTimeout(function(){ updateLayer(data.webplayout, data.fields, projectFormat); }, 10);
                     break;
