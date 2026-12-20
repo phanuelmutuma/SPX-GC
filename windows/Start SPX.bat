@@ -4,9 +4,10 @@ cd /d "%~dp0.."
 set "PATH=%ProgramFiles%\nodejs;%PATH%"
 set "RUNDOWN=http://localhost:5656/gc/CFF%%20Thika%%20Kisii%%20Estate/Service%%20Rundown"
 
-REM Is something already using SPX's port 5656?
-REM   exit 0 = port free, 2 = this SPX is already running, 1 = another program (e.g. an older SPX)
-powershell -NoProfile -Command "$c = Get-NetTCPConnection -LocalPort 5656 -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1; if (-not $c) { exit 0 }; $p = Get-CimInstance Win32_Process -Filter ('ProcessId=' + $c.OwningProcess); if ($p.Name -eq 'node.exe' -and $p.CommandLine -like '*server.js*') { exit 2 }; Write-Host ''; Write-Host ('   Program: ' + $p.Name); if ($p.ExecutablePath) { Write-Host ('   Location: ' + $p.ExecutablePath) }; exit 1"
+REM Free SPX's port 5656: closes another program (e.g. an older SPX) that holds it,
+REM again if it reopens, and stops it if it is a Windows service.
+REM   exit 0 = port free, 2 = this SPX is already running, 1 = could not free it
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0free-port.ps1" -Port 5656
 if errorlevel 2 goto alreadyrunning
 if errorlevel 1 goto otherspx
 
@@ -33,16 +34,8 @@ exit /b 0
 :otherspx
 echo.
 echo  ==========================================================================
-echo   Another SPX is already running - close it first.
-echo.
-echo   The program shown above is using port 5656, which this SPX needs.
-echo   It is most likely the older SPX (version 1.1.2) on this PC.
-echo.
-echo   1. Close the older SPX: close its window, or end it in Task Manager.
-echo   2. Then double-click "Start SPX" again.
-echo.
-echo   If it starts by itself every time Windows starts, remove it from
-echo   Task Manager - Startup apps.
+echo   SPX cannot start: another program keeps using port 5656 (see above).
+echo   Follow the steps above, then double-click "Start SPX" again.
 echo  ==========================================================================
 echo.
 pause

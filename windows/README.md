@@ -21,8 +21,10 @@ and each church PC picks them up with one double-click.
 
 - Double-click **Start SPX**. A black "SPX server" window opens. **Keep it
   open**. The browser opens the **Service Rundown** after a few seconds.
-- The loop (items that play one after another) only runs while the controller
-  page is open in the browser.
+- If another program (e.g. an older SPX) is using SPX's port, Start SPX closes
+  it, closes it again if it reopens, and stops it if it is a Windows service.
+  If it still comes back, the window says what to do; it stays open so you can
+  read it.
 - To shut down, close the "SPX server" window.
 
 ## The rundown: Loop, Sermon, Scripture
