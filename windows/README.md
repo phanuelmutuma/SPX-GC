@@ -21,7 +21,7 @@ and each church PC picks them up with one double-click.
 
 - Double-click **Start SPX** (the green CFF / SPX icon). It does three things:
   stops any SPX that is running, gets the latest SPX from GitHub (skipped when
-  there is no internet), and starts SPX. A black "SPX server" window opens.
+  there is no internet), and starts SPX. A black "CFF SPX server" window opens.
   **Keep it open**. The browser opens the **Service Rundown** after a few seconds.
 - Start SPX keeps this PC's projects and rundowns as they are (they are backed
   up to `%USERPROFILE%\SPX-backups` before each update).
@@ -29,7 +29,7 @@ and each church PC picks them up with one double-click.
   it, closes it again if it reopens, and stops it if it is a Windows service.
   If it still comes back, the window says what to do; it stays open so you can
   read it.
-- To shut down, close the "SPX server" window, or double-click **Stop SPX**
+- To shut down, close the "CFF SPX server" window, or double-click **Stop SPX**
   (works even if the window has disappeared).
 
 ## The rundown: Loop, Sermon, Scripture

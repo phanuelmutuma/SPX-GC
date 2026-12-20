@@ -9,7 +9,7 @@ if /i not "%~1"=="--run" (
 )
 setlocal
 set "WIN=%~2"
-title SPX server - keep this window open during the service
+title CFF SPX server - keep this window open during the service
 cd /d "%WIN%.."
 set "PATH=%ProgramFiles%\Git\cmd;%ProgramFiles%\nodejs;%PATH%"
 set "RUNDOWN=http://localhost:5656/gc/CFF%%20Thika%%20Kisii%%20Estate/Service%%20Rundown"
