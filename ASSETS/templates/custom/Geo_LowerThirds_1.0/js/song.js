@@ -27,13 +27,16 @@ var SONG_FONTS = {
 // fields the SHOW LOOK card copies in (kept so SPX finds a place for each)
 var SONG_FIELDS = ['f0', 'f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f7', 'f8', 'f9', 'f10', 'f11', 'f12', 'f13', 'f14', 'f15', 'f16', 'f18'];
 
-// The data box is hidden, so innerText would lose the line breaks: read its HTML instead
+// Read a field as plain text with its line breaks. The data box is hidden, so innerText
+// would lose them; and on PLAY, SPX sends the text escaped (cleanUpString: a line break
+// becomes "&lt;br&gt;", ' becomes "&#039;"), while UPDATE sends it as typed. Decode both.
+function decodeHtml(h) { var t = document.createElement('textarea'); t.innerHTML = h; return t.value; }
 function songText(id) {
     var el = document.getElementById(id);
     if (!el) return '';
-    var t = document.createElement('textarea');
-    t.innerHTML = el.innerHTML.replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]*>/g, '');
-    return t.value.trim();
+    var v = decodeHtml(el.innerHTML.replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]*>/g, ''));
+    if (/&(lt|gt|amp|quot|#0?39|#92);/.test(v)) v = decodeHtml(v);    // the escaped PLAY copy
+    return v.replace(/<br\s*\/?>/gi, '\n').trim();
 }
 function escHtml(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
