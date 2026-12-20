@@ -6,7 +6,7 @@ import * as core from './bible-core.js';
 
 const KEYS_HELP = 'Enter: on air · → ←: next / previous lines · ↓ ↑: recent verses · Esc: off air';
 const RECENT_KEY = 'spxRecentVerses';
-const RECENT_MAX = 25;
+const RECENT_MAX = 6;
 
 export function ScriptureDesk(openBrowse) {
     const D = this;
@@ -61,8 +61,7 @@ export function ScriptureDesk(openBrowse) {
             await saved;                         // playout reads the saved rundown
             playItem(r);
         }
-        q('#sdInput').value = '';
-        closeSuggest();
+        closeSuggest();                          // the search text stays, ready to edit
         el.focus();
         render();
     }
@@ -141,7 +140,7 @@ export function ScriptureDesk(openBrowse) {
 
     // ---------- recent verses (this PC) ----------
     function loadRecent() {
-        try { recent = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]').filter(p => p && p.ch); } catch (e) { recent = []; }
+        try { recent = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]').filter(p => p && p.ch).slice(0, RECENT_MAX); } catch (e) { recent = []; }
     }
     function addRecent(p) {
         let k = keyOf(p);
@@ -319,10 +318,11 @@ export function ScriptureDesk(openBrowse) {
             case 'ArrowRight': if (!inInput || !t.value) { e.preventDefault(); step(1); } return;
             case 'ArrowLeft': if (!inInput || !t.value) { e.preventDefault(); step(-1); } return;
         }
-        // start typing anywhere on the desk to enter a new verse
+        // start typing anywhere on the desk to enter a new verse: the old text is
+        // selected so typing replaces it (click in the box to edit it instead)
         if (!inInput && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
-            q('#sdInput').value = '';
             q('#sdInput').focus();
+            q('#sdInput').select();
         }
     }
 
