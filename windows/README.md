@@ -31,6 +31,8 @@ and each church PC picks them up with one double-click.
 - On Windows 11 a new icon may be hidden under the **^** arrow next to the
   clock. Drag it onto the taskbar to keep it in sight.
 - If SPX stops by itself, the icon stays and shows a warning: choose **Restart**.
+- Double-clicking **CFF SPX** while it is already running does the same as
+  **Restart**: it stops SPX, updates and starts it again.
 - CFF SPX keeps this PC's projects and rundowns as they are (they are backed
   up to `%USERPROFILE%\SPX-backups` before each update).
 - If another program (e.g. an older SPX) is using SPX's port, CFF SPX closes
@@ -65,17 +67,18 @@ The **SCRIPTURE** box under the preview puts Bible verses on air.
 
 ## Getting the latest changes
 
-**CFF SPX** already gets the latest SPX every time. Use **Update CFF SPX** only to
-also take the latest projects and rundowns from GitHub:
+**CFF SPX** already gets the latest SPX every time. **Update CFF SPX** does the
+same update without starting SPX (use it if CFF SPX will not start).
 
-1. Double-click **Update CFF SPX**. It stops SPX first if it is running.
-2. Double-click **CFF SPX**.
+**This PC's projects and rundowns are always kept**: loop messages, the sermon
+and anything else typed on this PC stay as they are after every update. New
+projects and rundowns added on GitHub are added. Before each update the PC's
+projects are also backed up to `%USERPROFILE%\SPX-backups\DATAROOT-<date-time>`.
 
-Update CFF SPX replaces this PC's projects and rundowns with the latest ones from
-GitHub, so the main machine is the place to make lasting changes. Before
-updating, the PC's current projects are backed up to
-`%USERPROFILE%\SPX-backups\DATAROOT-<date-time>`. New rundowns created only on
-this PC are kept.
+To get back text that an older update replaced, copy the rundown file from the
+newest backup made before that update (for example
+`DATAROOT-...\CFF Thika Kisii Estate\data\Service Rundown.json`) into
+`C:\SPX-GC\DATAROOT\CFF Thika Kisii Estate\data\` while SPX is stopped.
 
 ## Showing the graphics
 

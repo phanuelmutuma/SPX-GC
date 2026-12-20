@@ -26,10 +26,18 @@ function Log([string]$msg) {
     try { Add-Content -Path $TrayLog -Value $line -Encoding UTF8 } catch { }
 }
 
-# ---- only one tray at a time: a second click just opens the rundown ----
+# ---- only one tray at a time: clicking CFF SPX again closes the running one (and its
+# SPX) so this one can stop, update and start afresh ----
 $created = $false
 $mutex = [System.Threading.Mutex]::new($true, 'Local\CFF-SPX-Tray', [ref]$created)
-if (-not $created) { Start-Process $Rundown; exit }
+if (-not $created) {
+    Log 'CFF SPX clicked while running: closing the running copy to restart'
+    Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" -ErrorAction SilentlyContinue |
+        Where-Object { $_.CommandLine -like '*tray.ps1*' -and $_.ProcessId -ne $PID } |
+        ForEach-Object { & taskkill.exe /F /T /PID $_.ProcessId 2>&1 | Out-Null }
+    try { [void]$mutex.WaitOne(10000) }                     # the closed copy leaves the mutex behind
+    catch [System.Threading.AbandonedMutexException] { }    # ...which counts as ours now
+}
 
 # ---- the icon ----
 $icon = New-Object System.Windows.Forms.NotifyIcon
@@ -99,10 +107,14 @@ function Update-Spx {
         $changed = $false
         if ($old -ne $new) {
             # keep this PC's projects and rundowns: back them up, update, put them back
+            $data   = Join-Path $Root 'DATAROOT'
             $backup = Join-Path $env:USERPROFILE ('SPX-backups\DATAROOT-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
-            & robocopy.exe 'DATAROOT' $backup /E /NFL /NDL /NJH /NJS /NP | Out-Null
+            & robocopy.exe $data $backup /E /NFL /NDL /NJH /NJS /NP | Out-Null
+            if ($LASTEXITCODE -ge 8) { return 'Could not back up the projects - not updating.' }
+            Log ('Projects backed up to ' + $backup)
             if ((Run-Quiet 'git' @('reset', '--hard', 'origin/master')) -ne 0) { return 'Update failed - using the version on this PC (see Show log).' }
-            & robocopy.exe $backup 'DATAROOT' /E /NFL /NDL /NJH /NJS /NP | Out-Null
+            & robocopy.exe $backup $data /E /NFL /NDL /NJH /NJS /NP | Out-Null
+            if ($LASTEXITCODE -ge 8) { Log ('Could not put the projects back - they are in ' + $backup) }
             & git diff --quiet $old HEAD -- package.json package-lock.json
             $changed = ($LASTEXITCODE -ne 0)
         }
@@ -210,5 +222,5 @@ try {
     $icon.Visible = $false
 } finally {
     $icon.Dispose()
-    $mutex.ReleaseMutex()
+    try { $mutex.ReleaseMutex() } catch { }
 }
