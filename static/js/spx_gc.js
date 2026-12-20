@@ -2949,3 +2949,49 @@ function dragElement(elmnt) {
             document.onmousemove = null;
         }
     }
+// ---- Core rows: badge, colour and timings for the Loop pill, the Sermon pill, Scripture and Show Look ----
+const CORE_LABELS = { look: 'SHOW LOOK', loop: 'LOOP', sermon: 'SERMON', scripture: 'SCRIPTURE' };
+function coreKind(row) {
+    let rp = row.querySelector('[name="RundownItem[relpath]"]');
+    let path = rp ? rp.value : '';
+    if (/SHOW_LOOK\.html?$/i.test(path)) { return 'look'; }
+    if (/SCRIPTURE\.html?$/i.test(path)) { return 'scripture'; }
+    if (/PILL_STRAP\.html?$/i.test(path)) { return loopMode(row) === 'manual' ? 'sermon' : 'loop'; }
+    return '';
+}
+function coreDuration(ms) {
+    let n = parseInt(ms, 10);
+    if (isNaN(n)) { return ''; }
+    let sec = Math.round(n / 1000);
+    return sec >= 60 && sec % 60 === 0 ? (sec / 60) + ' min' : sec + ' s';
+}
+function coreNote(row, kind) {
+    let val = function (f) { let el = row.querySelector('[data-update="' + f + '"]'); return el ? String(el.value).trim() : ''; };
+    let each = val('f21') ? coreDuration(parseFloat(val('f21')) * 1000) + ' per message' : '';
+    let out = coreDuration(val('autoout'));
+    switch (kind) {
+        case 'look': return 'one look for all lower thirds';
+        case 'loop': return ['always on', each].filter(Boolean).join(' · ');
+        case 'sermon': return [each, out ? 'off after ' + out + ', then the loop returns' : 'stays until STOP'].filter(Boolean).join(' · ');
+        case 'scripture': return 'sent from the Scripture desk · stays until Esc / OFF';
+    }
+    return '';
+}
+function tagCoreRows() {
+    document.querySelectorAll('.itemrow').forEach(function (row) {
+        let kind = coreKind(row);
+        if (!kind) { row.removeAttribute('data-core'); return; }
+        row.setAttribute('data-core', kind);
+        // the closed row and the open editor each have a header
+        let html = '<span class="coreBadge">' + CORE_LABELS[kind] + '</span><span class="coreNote">' + coreNote(row, kind) + '</span>';
+        row.querySelectorAll('td.spxTableHeadsmall > span:first-child').forEach(function (head) {
+            if (head.innerHTML !== html) { head.innerHTML = html; }
+        });
+    });
+}
+document.addEventListener('DOMContentLoaded', function () {
+    tagCoreRows();
+    let first = document.querySelector('.itemrow');
+    if (first) { new MutationObserver(tagCoreRows).observe(first.parentElement, { childList: true }); }
+    document.addEventListener('change', function (e) { if (e.target.closest && e.target.closest('.itemrow')) { tagCoreRows(); } });
+});

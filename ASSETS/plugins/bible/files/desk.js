@@ -227,11 +227,10 @@ export function ScriptureDesk(openBrowse) {
             let b = bible && core.bookOf(bible, p.bi);
             let label = b ? core.refText(bible, p) : '?';
             let cls = 'sd-item' + (k === recentIdx ? ' on' : '') + (keyOf(p) === liveKey ? ' live' : '');
-            return `<div class="${cls}" data-k="${k}" title="Click to preview · double-click to put on air">${core.esc(label)}</div>`;
+            return `<div class="${cls}" data-k="${k}" title="Click to put on air">${core.esc(label)}</div>`;
         }).join('') || '<div class="sd-empty">Verses you show appear here.</div>';
         q('#sdList').querySelectorAll('.sd-item').forEach(d => {
-            d.onclick = () => { recentPick(+d.dataset.k, false); el.focus(); };
-            d.ondblclick = () => { recentPick(+d.dataset.k, true); el.focus(); };
+            d.onclick = () => { recentPick(+d.dataset.k, true); el.focus(); };
         });
         q('#sdClear').style.visibility = recent.length ? 'visible' : 'hidden';
     }
@@ -252,7 +251,7 @@ export function ScriptureDesk(openBrowse) {
             <input id="sdInput" type="text" autocomplete="off" spellcheck="false" placeholder="John 3:16" title="${KEYS_HELP}" />
             <div id="sdSuggest" class="sd-suggest"></div>
           </div>
-          <div id="sdCard" class="sd-card" title="Double-click (or Enter) to put on air">
+          <div id="sdCard" class="sd-card" title="Click (or Enter) to put on air">
             <div id="sdState" class="sd-state"></div>
             <div id="sdRef" class="sd-ref"></div>
             <div id="sdText" class="sd-text"></div>
@@ -280,7 +279,7 @@ export function ScriptureDesk(openBrowse) {
         q('#sdNext').onclick = () => step(1);
         q('#sdBrowse').onclick = () => openBrowse({});
         q('#sdVersion').onchange = () => setVersion(q('#sdVersion').value);
-        q('#sdCard').ondblclick = go;
+        q('#sdCard').onclick = () => { if (ready && !isLive()) go(); };
         q('#sdClear').onclick = () => { recent = []; recentIdx = -1; localStorage.removeItem(RECENT_KEY); renderRecent(); };
         q('#sdAdd').onclick = addScriptureItem;
         q('#sdInput').addEventListener('input', refreshSuggest);

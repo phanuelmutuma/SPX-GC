@@ -463,3 +463,28 @@
   .selectAll {
     font-size: 2em;
   }
+/* Pill and Scripture items: the loop settings (part of the loop, auto out, when it ends)
+   still drive the loop pause/resume but are set once, so they are not shown. */
+.itemrow:has([name="RundownItem[relpath]"][value*="PILL_STRAP"]) select[data-update="inloop"],
+.itemrow:has([name="RundownItem[relpath]"][value*="PILL_STRAP"]) select[data-update="autoout"],
+.itemrow:has([name="RundownItem[relpath]"][value*="PILL_STRAP"]) select[data-update="autonext"],
+.itemrow:has([name="RundownItem[relpath]"][value*="SCRIPTURE"]) select[data-update="inloop"],
+.itemrow:has([name="RundownItem[relpath]"][value*="SCRIPTURE"]) select[data-update="autoout"],
+.itemrow:has([name="RundownItem[relpath]"][value*="SCRIPTURE"]) select[data-update="autonext"] {
+    display: none;
+}
+
+/* Core rows (see tagCoreRows in spx_gc.js) */
+.itemrow[data-core] .coreBadge {
+    display: inline-block; padding: 2px 10px; border-radius: 3px; margin-right: 10px;
+    font-weight: bold; letter-spacing: 0.08em; color: #fff; font-size: 1.05em;
+}
+.itemrow[data-core] .coreNote { opacity: 0.6; text-transform: none; }
+.itemrow[data-core="look"]      { border-left-color: #6b7280 !important; }
+.itemrow[data-core="look"] .coreBadge      { background: #6b7280; }
+.itemrow[data-core="loop"]      { border-left-color: #2f74d0 !important; }
+.itemrow[data-core="loop"] .coreBadge      { background: #2f74d0; }
+.itemrow[data-core="sermon"]    { border-left-color: #c58a12 !important; }
+.itemrow[data-core="sermon"] .coreBadge    { background: #c58a12; }
+.itemrow[data-core="scripture"] { border-left-color: #a3324a !important; }
+.itemrow[data-core="scripture"] .coreBadge { background: #a3324a; }

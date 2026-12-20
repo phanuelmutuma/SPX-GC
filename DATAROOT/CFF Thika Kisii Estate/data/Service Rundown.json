@@ -1,7 +1,7 @@
 {
   "warning": "Modifications done in the SPX will overwrite this file.",
   "copyright": "(c) 2020- SPX Graphics (https://spxgraphics.com)",
-  "updated": "2026-12-20T05:35:02.325Z",
+  "updated": "2026-12-20T06:07:23.044Z",
   "templates": [
     {
       "description": "SHOW LOOK – one look for all lower thirds",
@@ -251,7 +251,7 @@
       "DataFields": [
         {
           "ftype": "instruction",
-          "value": "MESSAGES: one per line, written as  Tab text | Main text  (or just the main text). The pill shows them one after another while it is on air, e.g. a LOOP pill (welcome, socials, announcements) and a SERMON pill (sermon title, who is ministering). The look comes from the SHOW LOOK card. Part of the loop = Yes: it plays by itself and comes back after the sermon or scripture. No: only when you press PLAY; it pauses the loop and the loop carries on when you STOP it."
+          "value": "One message per line:  Tab text | Main text"
         },
         {
           "field": "f20",
@@ -265,6 +265,18 @@
           "title": "Show each message for",
           "value": "30",
           "items": [
+            {
+              "text": "3 seconds",
+              "value": "3"
+            },
+            {
+              "text": "4 seconds",
+              "value": "4"
+            },
+            {
+              "text": "5 seconds",
+              "value": "5"
+            },
             {
               "text": "6 seconds",
               "value": "6"
@@ -296,6 +308,34 @@
             {
               "text": "1 minute",
               "value": "60"
+            },
+            {
+              "text": "1½ minutes",
+              "value": "90"
+            },
+            {
+              "text": "2 minutes",
+              "value": "120"
+            },
+            {
+              "text": "3 minutes",
+              "value": "180"
+            },
+            {
+              "text": "5 minutes",
+              "value": "300"
+            },
+            {
+              "text": "10 minutes",
+              "value": "600"
+            },
+            {
+              "text": "15 minutes",
+              "value": "900"
+            },
+            {
+              "text": "30 minutes",
+              "value": "1800"
             }
           ]
         },
@@ -421,7 +461,7 @@
       "DataFields": [
         {
           "ftype": "instruction",
-          "value": "MESSAGES: one per line, written as  Tab text | Main text  (or just the main text). The pill shows them one after another while it is on air, e.g. a LOOP pill (welcome, socials, announcements) and a SERMON pill (sermon title, who is ministering). The look comes from the SHOW LOOK card. Part of the loop = Yes: it plays by itself and comes back after the sermon or scripture. No: only when you press PLAY; it pauses the loop and the loop carries on when you STOP it."
+          "value": "One message per line:  Tab text | Main text"
         },
         {
           "field": "f20",
@@ -435,6 +475,18 @@
           "title": "Show each message for",
           "value": "60",
           "items": [
+            {
+              "text": "3 seconds",
+              "value": "3"
+            },
+            {
+              "text": "4 seconds",
+              "value": "4"
+            },
+            {
+              "text": "5 seconds",
+              "value": "5"
+            },
             {
               "text": "6 seconds",
               "value": "6"
@@ -466,6 +518,34 @@
             {
               "text": "1 minute",
               "value": "60"
+            },
+            {
+              "text": "1½ minutes",
+              "value": "90"
+            },
+            {
+              "text": "2 minutes",
+              "value": "120"
+            },
+            {
+              "text": "3 minutes",
+              "value": "180"
+            },
+            {
+              "text": "5 minutes",
+              "value": "300"
+            },
+            {
+              "text": "10 minutes",
+              "value": "600"
+            },
+            {
+              "text": "15 minutes",
+              "value": "900"
+            },
+            {
+              "text": "30 minutes",
+              "value": "1800"
             }
           ]
         },
@@ -521,7 +601,7 @@
           "field": "autoout",
           "ftype": "dropdown",
           "title": "Auto out",
-          "value": "60000",
+          "value": "manual",
           "items": [
             {
               "text": "Manual (stay until STOP)",
