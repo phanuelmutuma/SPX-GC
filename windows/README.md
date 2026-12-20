@@ -19,8 +19,12 @@ and each church PC picks them up with one double-click.
 
 ## Every service
 
-- Double-click **Start SPX**. A black "SPX server" window opens. **Keep it
-  open**. The browser opens the **Service Rundown** after a few seconds.
+- Double-click **Start SPX** (the green CFF / SPX icon). It does three things:
+  stops any SPX that is running, gets the latest SPX from GitHub (skipped when
+  there is no internet), and starts SPX. A black "SPX server" window opens.
+  **Keep it open**. The browser opens the **Service Rundown** after a few seconds.
+- Start SPX keeps this PC's projects and rundowns as they are (they are backed
+  up to `%USERPROFILE%\SPX-backups` before each update).
 - If another program (e.g. an older SPX) is using SPX's port, Start SPX closes
   it, closes it again if it reopens, and stops it if it is a Windows service.
   If it still comes back, the window says what to do; it stays open so you can
@@ -56,10 +60,13 @@ The **SCRIPTURE** box under the preview puts Bible verses on air.
 
 ## Getting the latest changes
 
+**Start SPX** already gets the latest SPX every time. Use **Update SPX** only to
+also take the latest projects and rundowns from GitHub:
+
 1. Double-click **Update SPX**. It stops SPX first if it is running.
 2. Double-click **Start SPX**.
 
-The update replaces this PC's projects and rundowns with the latest ones from
+Update SPX replaces this PC's projects and rundowns with the latest ones from
 GitHub, so the main machine is the place to make lasting changes. Before
 updating, the PC's current projects are backed up to
 `%USERPROFILE%\SPX-backups\DATAROOT-<date-time>`. New rundowns created only on

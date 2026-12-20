@@ -172,20 +172,42 @@
 }
 
 /* Christmas: gentle falling snow inside the bar. */
+/* Snow: two pattern layers taller than the bar, moved down with transform (no repaint);
+   each moves exactly two of its tiles per loop, so the loop is seamless. */
 #bar .snow {
     display: none;
     position: absolute;
     inset: 0;
     pointer-events: none;
     z-index: 1;
+    overflow: hidden;
+    border-radius: inherit;
+    opacity: 0.8;
+}
+#bar .snow::before,
+#bar .snow::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    will-change: transform;
+}
+#bar .snow::before {
+    top: -10.4vw;
     background-image:
         radial-gradient(circle, rgba(255, 255, 255, 0.95) 0 0.12vw, transparent 0.16vw),
-        radial-gradient(circle, rgba(255, 255, 255, 0.7) 0 0.08vw, transparent 0.12vw),
-        radial-gradient(circle, rgba(255, 255, 255, 0.5) 0 0.1vw, transparent 0.14vw);
-    background-size: 5.2vw 5.2vw, 3.4vw 3.4vw, 7vw 7vw;
-    background-position: 0 0, 1.6vw 1.1vw, 3vw 2.4vw;
-    animation: pill-snow 9s linear infinite;
-    opacity: 0.8;
+        radial-gradient(circle, rgba(255, 255, 255, 0.7) 0 0.08vw, transparent 0.12vw);
+    background-size: 5.2vw 5.2vw, 2.6vw 2.6vw;
+    background-position: 0 0, 1.6vw 1.1vw;
+    animation: pill-snow-a 9s linear infinite;
+}
+#bar .snow::after {
+    top: -14vw;
+    background-image: radial-gradient(circle, rgba(255, 255, 255, 0.5) 0 0.1vw, transparent 0.14vw);
+    background-size: 7vw 7vw;
+    background-position: 3vw 2.4vw;
+    animation: pill-snow-b 9s linear infinite;
 }
 
 #gfx.xmas #bar .snow {
@@ -220,8 +242,11 @@
     filter: drop-shadow(0 0.2vw 0.3vw rgba(0, 0, 0, 0.4));
 }
 
+/* Effects inside the pictures redraw the whole picture (and its shadow) on every change,
+   so they move in steps on a shared beat: lights 5 times a second (delays are whole
+   steps, so all groups change together), star and baubles 10 times a second. */
 #tree .light {
-    animation: pill-twinkle 1.6s ease-in-out infinite;
+    animation: pill-twinkle 1.6s steps(8) infinite;
 }
 
 #tree .light:nth-of-type(2n) { animation-delay: 0.4s; }
@@ -231,7 +256,8 @@
 #tree .star {
     transform-box: fill-box;
     transform-origin: 50% 50%;
-    animation: pill-star 2.4s ease-in-out infinite;
+    filter: drop-shadow(0 0 0.3vw rgba(255, 225, 100, 0.95));
+    animation: pill-star 2.4s steps(24) infinite;
 }
 
 @keyframes pill-twinkle {
@@ -240,8 +266,8 @@
 }
 
 @keyframes pill-star {
-    0%, 100% { transform: scale(1) rotate(0deg); filter: drop-shadow(0 0 0.15vw rgba(255, 220, 90, 0.9)); }
-    50% { transform: scale(1.15) rotate(8deg); filter: drop-shadow(0 0 0.5vw rgba(255, 230, 120, 1)); }
+    0%, 100% { transform: scale(1) rotate(0deg); }
+    50% { transform: scale(1.15) rotate(8deg); }
 }
 
 /* ===== Broadcast news styles ===== */
@@ -628,16 +654,16 @@
 }
 
 #garland .bulb {
-    animation: pill-twinkle 1.4s ease-in-out infinite;
+    animation: pill-twinkle 1.6s steps(8) infinite;
 }
 
-#garland .bulb.d1 { animation-delay: 0.35s; }
-#garland .bulb.d2 { animation-delay: 0.7s; }
-#garland .bulb.d3 { animation-delay: 1.05s; }
+#garland .bulb.d1 { animation-delay: 0.4s; }
+#garland .bulb.d2 { animation-delay: 0.8s; }
+#garland .bulb.d3 { animation-delay: 1.2s; }
 
 #garland .bauble {
     transform-box: view-box;
-    animation: pill-swing 3.2s ease-in-out infinite;
+    animation: pill-swing 3.2s steps(32) infinite;
 }
 
 @keyframes pill-swing {
@@ -668,9 +694,13 @@
     filter: drop-shadow(0 0.12vw 0.2vw rgba(0, 0, 0, 0.45));
 }
 
-@keyframes pill-snow {
-    from { background-position: 0 0, 1.6vw 1.1vw, 3vw 2.4vw; }
-    to   { background-position: 1.2vw 10.4vw, 2.6vw 7.9vw, 2vw 16.4vw; }
+@keyframes pill-snow-a {
+    from { transform: translate3d(0, 0, 0); }
+    to   { transform: translate3d(0, 10.4vw, 0); }
+}
+@keyframes pill-snow-b {
+    from { transform: translate3d(0, 0, 0); }
+    to   { transform: translate3d(0, 14vw, 0); }
 }
 
 #bar::after {
@@ -727,3 +757,11 @@
 #gfx.scripture.sweep #text2 { text-align: left; }
 
 #gfx.scripture #text1 { letter-spacing: 0.06em; }
+
+/* Off air (or hidden between messages) nothing keeps animating in the background. */
+#gfx:not(.live),
+#gfx:not(.live) *,
+#gfx:not(.live) *::before,
+#gfx:not(.live) *::after {
+    animation-play-state: paused !important;
+}

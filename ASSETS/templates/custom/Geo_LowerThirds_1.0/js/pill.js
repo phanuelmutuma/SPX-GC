@@ -331,7 +331,16 @@ function prepareStinger() {
 
 function isSweep() { return fieldText('f16') === 'news-sweep'; }
 
+// "live" on #gfx runs the decorations (snow, lights); without it they are paused (see pill.css)
+var liveTimer = null;
+function setLive(on) {
+    clearTimeout(liveTimer);
+    if (on) { e('gfx').classList.add('live'); return; }
+    liveTimer = setTimeout(function () { if (!isOnAir) e('gfx').classList.remove('live'); }, 2500);  // after the OUT animation
+}
+
 function runAnimationIN() {
+    setLive(true);
     if (!ROT.internal) { ROT.idx = 0; applyFields(); }
     scheduleRotate(1500);                  // count from the end of the IN animation
     if (isStinger()) { runStingerIN(); return; }
@@ -340,6 +349,7 @@ function runAnimationIN() {
 }
 
 function runAnimationOUT() {
+    setLive(false);
     if (!ROT.internal) clearRotate();      // STOP from SPX ends the rotation
     if (isStinger()) { runStingerOUT(); return; }
     if (isSweep()) { runSweepOUT(); return; }
