@@ -250,7 +250,7 @@ export function ScriptureDesk(openBrowse) {
             <input id="sdInput" type="text" autocomplete="off" spellcheck="false" placeholder="John 3:16" title="${KEYS_HELP}" />
             <div id="sdSuggest" class="sd-suggest"></div>
           </div>
-          <div id="sdCard" class="sd-card" title="Click (or Enter) to put on air">
+          <div id="sdCard" class="sd-card" title="Press Enter or ON AIR to put on air">
             <div id="sdState" class="sd-state"></div>
             <div id="sdRef" class="sd-ref"></div>
             <div id="sdText" class="sd-text"></div>
@@ -278,7 +278,6 @@ export function ScriptureDesk(openBrowse) {
         q('#sdNext').onclick = () => step(1);
         q('#sdBrowse').onclick = () => openBrowse({});
         q('#sdVersion').onchange = () => setVersion(q('#sdVersion').value);
-        q('#sdCard').onclick = () => { if (ready && !isLive()) go(); };
         q('#sdClear').onclick = () => { recent = []; recentIdx = -1; localStorage.removeItem(RECENT_KEY); renderRecent(); };
         q('#sdAdd').onclick = addScriptureItem;
         q('#sdInput').addEventListener('input', refreshSuggest);

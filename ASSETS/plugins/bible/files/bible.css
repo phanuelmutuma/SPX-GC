@@ -262,7 +262,6 @@
 #scriptureDesk .sd-sug:hover, #scriptureDesk .sd-sug.on { background: #24518f; }
 #scriptureDesk .sd-sug.on span, #scriptureDesk .sd-sug:hover span { color: #d8e4f5; }
 #scriptureDesk .sd-card { min-height: 44px; margin-bottom: 6px; cursor: default; }
-#scriptureDesk .sd-card.ready { cursor: pointer; }
 #scriptureDesk .sd-state:empty, #scriptureDesk .sd-ref:empty, #scriptureDesk .sd-text:empty { display: none; }
 #scriptureDesk .sd-list-head { margin-top: 8px; }
 #scriptureDesk .sd-list { max-height: 260px; overflow-y: auto; }
