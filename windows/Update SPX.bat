@@ -9,7 +9,8 @@ echo === Updating SPX from GitHub ===
 echo.
 powershell -NoProfile -Command "if (Get-NetTCPConnection -LocalPort 5656 -State Listen -ErrorAction SilentlyContinue) { exit 1 }"
 if errorlevel 1 (
-  echo SPX is running. Close the "SPX server" window first, then run Update SPX again.
+  echo An SPX is running ^(this one, or the older SPX on this PC^).
+  echo Close it first - for this SPX, close the black "SPX server" window - then run Update SPX again.
   pause & exit /b 1
 )
 
