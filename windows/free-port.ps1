@@ -3,7 +3,14 @@
 #   exit 2 = this SPX is already running (nothing closed)
 #   exit 1 = something keeps holding the port and could not be stopped
 # With -All (Stop SPX, Update SPX) this SPX is stopped too.
-param([int]$Port = 5656, [switch]$All)
+# With -Tray (Stop CFF SPX, Update CFF SPX) the CFF SPX tray icon is closed first.
+param([int]$Port = 5656, [switch]$All, [switch]$Tray)
+
+if ($Tray) {
+    Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" -ErrorAction SilentlyContinue |
+        Where-Object { $_.CommandLine -like '*tray.ps1*' -and $_.ProcessId -ne $PID } |
+        ForEach-Object { & taskkill.exe /F /PID $_.ProcessId 2>&1 | Out-Null }
+}
 
 function Get-PortHolder {
     $c = Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1

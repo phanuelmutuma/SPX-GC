@@ -2,7 +2,7 @@
 title Stop SPX
 echo.
 echo  Stopping SPX (port 5656)...
-powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0free-port.ps1" -Port 5656 -All
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0free-port.ps1" -Port 5656 -All -Tray
 if errorlevel 1 (
   echo.
   echo  SPX could not be stopped - see the message above.

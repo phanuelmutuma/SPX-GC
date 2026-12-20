@@ -8,7 +8,7 @@ echo.
 echo === Updating SPX from GitHub ===
 echo.
 REM Stop SPX (this one, or an older SPX holding the port): the update needs it closed.
-powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0free-port.ps1" -Port 5656 -All
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0free-port.ps1" -Port 5656 -All -Tray
 if errorlevel 1 ( echo SPX could not be stopped - see the message above. & pause & exit /b 1 )
 
 git fetch --depth 1 origin master || ( echo Could not reach GitHub. Check the internet connection. & pause & exit /b 1 )

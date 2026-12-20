@@ -19,18 +19,23 @@ and each church PC picks them up with one double-click.
 
 ## Every service
 
-- Double-click **CFF SPX** (the black CFF SPX icon). It does three things:
-  stops any SPX that is running, gets the latest SPX from GitHub (skipped when
-  there is no internet), and starts SPX. A black "CFF SPX server" window opens.
-  **Keep it open**. The browser opens the **Service Rundown** after a few seconds.
+- Double-click **CFF SPX** (the black CFF SPX icon). There is no black window:
+  the **CFF SPX icon appears next to the clock** and a note says "Starting...".
+  It stops any SPX that is running, gets the latest SPX from GitHub (skipped when
+  there is no internet), starts SPX and opens the **Service Rundown**.
+- **Right-click the icon next to the clock** for:
+  - **Open Service Rundown** (or double-click the icon)
+  - **Restart** - stop, update and start again
+  - **Stop CFF SPX** - shuts SPX down and removes the icon
+  - **Show log** - what happened, if something went wrong
+- On Windows 11 a new icon may be hidden under the **^** arrow next to the
+  clock. Drag it onto the taskbar to keep it in sight.
+- If SPX stops by itself, the icon stays and shows a warning: choose **Restart**.
 - CFF SPX keeps this PC's projects and rundowns as they are (they are backed
   up to `%USERPROFILE%\SPX-backups` before each update).
 - If another program (e.g. an older SPX) is using SPX's port, CFF SPX closes
   it, closes it again if it reopens, and stops it if it is a Windows service.
-  If it still comes back, the window says what to do; it stays open so you can
-  read it.
-- To shut down, close the "CFF SPX server" window, or double-click **Stop CFF SPX**
-  (works even if the window has disappeared).
+- **Stop CFF SPX** on the desktop also shuts SPX down (and removes the icon).
 
 ## The rundown: Loop, Sermon, Scripture
 
