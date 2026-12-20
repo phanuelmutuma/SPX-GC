@@ -48,7 +48,10 @@ module.exports = function registerCloudLibrary(router, opts) {
     function saveAccount(a) {
         fs.writeFileSync(ACCOUNT_FILE, JSON.stringify(a, null, 1));
     }
-    function cleanHost(h) {
+    // The church's library (the same address Church Presenter uses); the sign-in box starts with it
+const DEFAULT_HOST = 'https://church-presenter-library.cff-thika-kisii-estate.workers.dev';
+
+function cleanHost(h) {
         h = String(h || '').trim().replace(/\/+$/, '');
         if (!/^https?:\/\//i.test(h)) h = 'https://' + h;
         let u;
@@ -215,7 +218,7 @@ module.exports = function registerCloudLibrary(router, opts) {
 
     router.get('/songapi/status', spxAuth.CheckLogin, (req, res) => {
         let a = account();
-        res.json(Object.assign({ host: a.host || '', email: a.email || '', signedIn: !!a.token, expiresAt: a.expiresAt || null }, status));
+        res.json(Object.assign({ host: a.host || DEFAULT_HOST, email: a.email || '', signedIn: !!a.token, expiresAt: a.expiresAt || null }, status));
     });
 
     router.post('/songapi/signin/request', spxAuth.CheckLogin, bodyParser, async (req, res) => {

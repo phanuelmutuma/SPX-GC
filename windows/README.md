@@ -71,8 +71,8 @@ The **SONGS** tab next to **SCRIPTURE** puts song lyrics on air, two lines at a
 time, as a lower third that follows the SHOW LOOK. Songs, the set list and the
 Bibles come from the church presenter's online library.
 
-- **Sign in once per PC:** open **SONGS → SIGN IN**, type the library address
-  (the same one the presenter uses) and your email, press **SEND CODE**, then
+- **Sign in once per PC:** open **SONGS → SIGN IN** (the church library
+  address is already filled in), type your email, press **SEND CODE**, then
   type the 6-digit code from the email. The PC stays signed in and gets the
   latest songs every minute (**⟳** gets them now). Songs are kept on the PC, so
   they still work without internet.
