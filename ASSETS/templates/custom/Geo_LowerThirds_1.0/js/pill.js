@@ -55,7 +55,9 @@ function fieldText(id) {
 // Build the graphic and the hidden data fields (called from the template's <body>).
 function buildPill() {
     document.querySelector('.SPXWindow').innerHTML = PILL_MARKUP;
-    if (PILL_LAYOUT === 'scripture') { document.getElementById('gfx').classList.add('scripture'); }
+    // Song lyrics use the Scripture bar's layout, without the quote marks (see #gfx.song in pill.css)
+    if (PILL_LAYOUT === 'scripture' || PILL_LAYOUT === 'song') { document.getElementById('gfx').classList.add('scripture'); }
+    if (PILL_LAYOUT === 'song') { document.getElementById('gfx').classList.add('song'); }
     var hidden = document.getElementById('hiddenSpxData');
     var ids = LOOK_FIELDS.concat(['f0', 'f1']);   // f0/f1: items saved before the message list
     (window.SPXGCTemplateDefinition.DataFields || []).forEach(function (f) { if (f.field && ids.indexOf(f.field) < 0) ids.push(f.field); });
@@ -77,7 +79,8 @@ function applyFields() {
     var kicker = msg.tab;
     if (PILL_LAYOUT === 'scripture' && kicker && fieldText('f17')) { kicker += '  \u00b7  ' + fieldText('f17'); }
     e('text1').innerHTML = kicker;
-    e('text2').innerHTML = msg.main.replace(/\r?\n|<br\s*\/?>/gi, ' ');
+    // lyrics keep their line breaks; other text is one flowing line
+    e('text2').innerHTML = msg.main.replace(/\r?\n|<br\s*\/?>/gi, PILL_LAYOUT === 'song' ? '<br>' : ' ');
     e('tab').style.display = kicker === '' ? 'none' : 'block';
     // f12 = logo file, f13 = show/hide (items saved before the logo existed show it)
     var showLogo = fieldText('f13') !== 'hide';
@@ -105,7 +108,7 @@ function fitText() {
     var text = e('text2');
     var bar = e('bar');
     text.style.fontSize = '';
-    if (PILL_LAYOUT === 'scripture') {
+    if (PILL_LAYOUT === 'scripture' || PILL_LAYOUT === 'song') {
         // The text always stays full size. A verse longer than four lines first makes the
         // bar wider (66% up to 92% of the screen); a longer one still wraps onto more lines
         // and the bar grows upwards.
@@ -113,7 +116,9 @@ function fitText() {
         gfx.style.width = ''; gfx.style.maxWidth = '';
         var size = parseFloat(getComputedStyle(text).fontSize);
         var lineH = parseFloat(getComputedStyle(text).lineHeight) / size || 1.3;
-        for (var w = 68; w <= 92 && text.scrollHeight > size * lineH * 4.2; w += 2) {
+        // a song's lines should each stay on one line; a verse may use up to four
+        var maxLines = PILL_LAYOUT === 'song' ? (text.innerHTML.split(/<br\s*\/?>/i).length + 0.2) : 4.2;
+        for (var w = 68; w <= 92 && text.scrollHeight > size * lineH * maxLines; w += 2) {
             gfx.style.width = w + 'vw'; gfx.style.maxWidth = w + 'vw';
         }
         return;

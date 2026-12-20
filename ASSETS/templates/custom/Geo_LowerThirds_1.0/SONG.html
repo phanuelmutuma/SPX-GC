@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>Song</title>
+    <script src="js/lib/anime.min.js"></script>
+    <script src="js/spx_interface.js"></script>
+    <link rel="stylesheet" href="css/styles.css" />
+    <link rel="stylesheet" id="DynamicTheme" href="themes/Default.css" />
+    <link rel="stylesheet" href="css/pill.css" />
+    <script>
+        window.PILL_LAYOUT = 'song';
+        window.SPXGCTemplateDefinition = {
+            "description": "Song lyrics lower third (title + two lines, look set by the SHOW LOOK card)",
+            "playserver": "OVERLAY",
+            "playchannel": "1",
+            "playlayer": "3",
+            "webplayout": "3",
+            "out": "manual",
+            "dataformat": "json",
+            "uicolor": "4",
+            "DataFields": [
+                {
+                    "ftype": "instruction",
+                    "value": "Sent from the Songs desk: song title in the tab, two lyric lines in the main bar."
+                },
+                {
+                    "field": "f0",
+                    "ftype": "textfield",
+                    "title": "Song title (optional)",
+                    "value": "Amazing Grace"
+                },
+                {
+                    "field": "f1",
+                    "ftype": "textarea",
+                    "title": "Lyrics (two lines)",
+                    "value": "Amazing grace, how sweet the sound\nThat saved a wretch like me"
+                }
+            ]
+        };
+    </script>
+    <script src="js/pill.js"></script>
+</head>
+<body>
+    <div class="SPXWindow"></div>
+    <div id="hiddenSpxData"></div>
+    <script>buildPill();</script>
+</body>
+</html>

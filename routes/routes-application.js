@@ -1857,11 +1857,15 @@ function bibleSettings() {
 	return { hidden: Array.isArray(s.hidden) ? s.hidden : [], abbr: s.abbr && typeof s.abbr === 'object' ? s.abbr : {} };
 }
 
+// Church library (songs, set list, cloud Bibles): see utils/cloud_library.js
+const cloudLibrary = require('../utils/cloud_library.js')(router, { spxAuth, logger, startFolder: spx.getStartUpFolder(), bodyParser: bibleBodyParser });
+
 router.get('/bibleapi/list', spxAuth.CheckLogin, (req, res) => {
 	let builtin = readJsonFileSafe(bibleDir('data/builtin.json'), []).map(b => Object.assign({ builtin: true }, b));
 	let installed = readJsonFileSafe(bibleDir('installed/index.json'), []).map(b => Object.assign({ builtin: false }, b));
+	let cloud = cloudLibrary.cloudBibles().map(b => Object.assign({ builtin: false }, b));
 	let settings = bibleSettings();
-	res.json(builtin.concat(installed).map(b => {
+	res.json(builtin.concat(installed, cloud).map(b => {
 		if (settings.abbr[b.id]) b.abbr = settings.abbr[b.id];
 		b.hidden = settings.hidden.indexOf(b.id) >= 0;
 		return b;
@@ -1932,9 +1936,21 @@ router.post('/bibleapi/addItems', spxAuth.CheckLogin, bibleBodyParser, async (re
 		let dataroot = path.resolve(config.general.dataroot);
 		let RundownFile = path.resolve(String(body.datafile || ''));
 		if (!RundownFile.startsWith(dataroot) || !RundownFile.endsWith('.json')) throw 'Unknown rundown.';
-		let profile = readJsonFileSafe(path.join(path.dirname(path.dirname(RundownFile)), 'profile.json'), {});
-		let proto = (profile.templates || []).find(t => /\/SCRIPTURE\.html?$/i.test(String(t.relpath || '').replace(/\\/g, '/')));
-		if (!proto) throw 'This project has no Scripture template. Add SCRIPTURE.html to the project first.';
+		// SCRIPTURE (default) or SONG, from the project's templates. A project made before the
+		// SONG template existed (e.g. a church PC that keeps its own projects) gets it added.
+		let kind = body.template === 'SONG' ? 'SONG' : 'SCRIPTURE';
+		let profileFile = path.join(path.dirname(path.dirname(RundownFile)), 'profile.json');
+		let profile = readJsonFileSafe(profileFile, {});
+		let isKind = t => new RegExp('/' + kind + '\\.html?$', 'i').test(String(t.relpath || '').replace(/\\/g, '/'));
+		let proto = (profile.templates || []).find(isKind);
+		if (!proto) {
+			let file = path.join(spx.getStartUpFolder(), 'ASSETS', 'templates', 'custom', 'Geo_LowerThirds_1.0', kind + '.html');
+			if (!fs.existsSync(file)) throw 'This project has no ' + kind + ' template.';
+			profile = addTemplateToProfile(profile, file, '', path.dirname(file));
+			await spx.writeFile(profileFile, profile);
+			proto = (profile.templates || []).find(isKind);
+			if (!proto) throw 'Could not add the ' + kind + ' template.';
+		}
 		let RundownData = await GetJsonData(RundownFile);
 		RundownData = spx.RemoveFilepathKey(RundownData);
 		let at = RundownData.templates.findIndex(t => t.itemID == body.afterItemID);
@@ -1953,7 +1969,7 @@ router.post('/bibleapi/addItems', spxAuth.CheckLogin, bibleBodyParser, async (re
 		await spx.writeFile(RundownFile, RundownData);
 		res.json({ added: newItems.map(i => i.itemID) });
 	} catch (error) {
-		res.status(400).send('Could not add Scripture items: ' + error);
+		res.status(400).send('Could not add the item: ' + error);
 	}
 });
 
@@ -2003,7 +2019,7 @@ router.post('/gc/saveItemChanges', spxAuth.CheckLogin, async (req, res) => {
 // font, entry animation, logo, colors). Items of the templates that follow it (or any
 // item with a "look" field set to "show") get every field the card has, from the first
 // card in the same template folder. The items themselves have no look inputs.
-const SHOW_LOOK_FOLLOWERS = /\/(PILL_STRAP|SCRIPTURE)\.html?$/i;
+const SHOW_LOOK_FOLLOWERS = /\/(PILL_STRAP|SCRIPTURE|SONG)\.html?$/i;
 function applyShowLook(fields, rundown, relpath) {
 	try {
 		if (!Array.isArray(fields) || !rundown?.templates || !relpath) return;

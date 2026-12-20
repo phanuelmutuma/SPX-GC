@@ -65,6 +65,25 @@ The **SCRIPTURE** box under the preview puts Bible verses on air.
   Bible from a JSON or XML file, removes it, hides it from the list, or changes
   its short name (the name shown on air). Bibles you add stay on this PC only.
 
+## Songs (SONGS tab)
+
+The **SONGS** tab next to **SCRIPTURE** puts song lyrics on air, two lines at a
+time, as a lower third that follows the SHOW LOOK. Songs, the set list and the
+Bibles come from the church presenter's online library.
+
+- **Sign in once per PC:** open **SONGS → SIGN IN**, type the library address
+  (the same one the presenter uses) and your email, press **SEND CODE**, then
+  type the 6-digit code from the email. The PC stays signed in and gets the
+  latest songs every minute (**⟳** gets them now). Songs are kept on the PC, so
+  they still work without internet.
+- The presenter's **SET LIST** is listed at the bottom. Click a song, or type a
+  title or a few words of the lyrics in the search box.
+- A song's lines are listed by Verse / Chorus / Bridge. Click lines (or press
+  **Enter**) to put them on air; **↓ / ↑** move to the next / previous lines.
+  **Esc** takes them off.
+- If the rundown has no **SONG** item, press **ADD A SONG ITEM**.
+- Bibles from the library appear in the Scripture version box too.
+
 ## Getting the latest changes
 
 **CFF SPX** already gets the latest SPX every time. **Update CFF SPX** does the

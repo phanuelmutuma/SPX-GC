@@ -2860,12 +2860,13 @@ function dragElement(elmnt) {
         }
     }
 // ---- Core rows: badge, colour and timings for the Loop pill, the Sermon pill, Scripture and Show Look ----
-const CORE_LABELS = { look: 'SHOW LOOK', loop: 'LOOP', sermon: 'SERMON', scripture: 'SCRIPTURE' };
+const CORE_LABELS = { look: 'SHOW LOOK', loop: 'LOOP', sermon: 'SERMON', scripture: 'SCRIPTURE', song: 'SONG' };
 function coreKind(row) {
     let rp = row.querySelector('[name="RundownItem[relpath]"]');
     let path = rp ? rp.value : '';
     if (/SHOW_LOOK\.html?$/i.test(path)) { return 'look'; }
     if (/SCRIPTURE\.html?$/i.test(path)) { return 'scripture'; }
+    if (/SONG\.html?$/i.test(path)) { return 'song'; }
     if (/PILL_STRAP\.html?$/i.test(path)) {
         // the first pill in the rundown is the Loop, any other pill is the Sermon
         let firstPill = Array.from(document.querySelectorAll('.itemrow')).find(function (r) {
@@ -2890,6 +2891,7 @@ function coreNote(row, kind) {
         case 'loop': return ['always on', each].filter(Boolean).join(' · ');
         case 'sermon': return [each, 'replaces the loop until STOP'].filter(Boolean).join(' · ');
         case 'scripture': return 'sent from the Scripture desk · stays until Esc / OFF';
+        case 'song': return 'sent from the Songs desk · stays until Esc / OFF';
     }
     return '';
 }

@@ -3,6 +3,9 @@
 // on a verse puts it on air through the rundown's Scripture item. ↓ ↑ (or → ←) move to the next /
 // previous verse (on air too, if it is on air). Verses already shown are kept under RECENT.
 import * as core from './bible-core.js';
+import { SongsDesk } from './songs.js';
+
+const TAB_KEY = 'spxDeskTab';
 
 const KEYS_HELP = 'Enter: on air · ↓ ↑ (or → ←): next / previous verse · Esc: off air';
 const RECENT_OPEN_KEY = 'spxRecentOpen';
@@ -19,6 +22,7 @@ export function ScriptureDesk(openBrowse) {
     let recent = [], recentIdx = -1;
     let sugg = [], suggIdx = -1;
     let saving = Promise.resolve();
+    let tab = 'scripture', songsDesk = null;
 
     const q = s => el.querySelector(s);
     const keyOf = p => p ? [p.bi, p.ch, p.v1, p.v2].join('.') : '';
@@ -278,10 +282,14 @@ export function ScriptureDesk(openBrowse) {
         el.title = '';
         el.innerHTML = `
           <div class="sd-head">
-            <b title="${KEYS_HELP}">SCRIPTURE</b>
+            <span class="sd-tabs">
+              <button id="sdTabScripture" class="sd-tab" title="${KEYS_HELP}">SCRIPTURE</button>
+              <button id="sdTabSongs" class="sd-tab" title="Song lyrics from the church library">SONGS</button>
+            </span>
             <select id="sdVersion" title="Bible version"></select>
             <button id="sdBrowse" class="btn bg_grey15" title="Read, search words, manage Bibles">BROWSE</button>
           </div>
+          <div id="sdScripturePane">
           <div class="sd-search">
             <input id="sdInput" type="text" autocomplete="off" spellcheck="false" placeholder="John 3:16" title="${KEYS_HELP}" />
             <div id="sdSuggest" class="sd-suggest"></div>
@@ -302,7 +310,9 @@ export function ScriptureDesk(openBrowse) {
             <b id="sdRecentToggle" class="sd-toggle" title="Show / hide the recent verses">▸ RECENT</b>
             <button id="sdClear" class="btn bg_grey15" title="Clear the recent verses">CLEAR</button>
           </div>
-          <div id="sdList" class="sd-list"></div>`;
+          <div id="sdList" class="sd-list"></div>
+          </div>
+          <div id="sdSongsPane"></div>`;
         where.parentNode.insertBefore(el, where);
 
         // keep focus off the buttons so the keys keep working after a click
@@ -322,6 +332,13 @@ export function ScriptureDesk(openBrowse) {
         q('#sdInput').addEventListener('input', refreshSuggest);
         q('#sdInput').addEventListener('blur', () => setTimeout(closeSuggest, 150));
 
+        // SONGS tab (songs.js): its own pane; keys go to whichever tab is shown
+        songsDesk = new SongsDesk(el);
+        songsDesk.mount(q('#sdSongsPane'));
+        q('#sdTabScripture').onclick = () => showTab('scripture');
+        q('#sdTabSongs').onclick = () => showTab('songs');
+        showTab(localStorage.getItem(TAB_KEY) === 'songs' ? 'songs' : 'scripture', true);
+
         el.addEventListener('keydown', onKey);
         el.addEventListener('keyup', e => e.stopPropagation());
 
@@ -333,8 +350,23 @@ export function ScriptureDesk(openBrowse) {
         render();
     };
 
+    function showTab(name, quiet) {
+        tab = name;
+        localStorage.setItem(TAB_KEY, name);
+        let songs = name === 'songs';
+        q('#sdScripturePane').style.display = songs ? 'none' : '';
+        q('#sdSongsPane').style.display = songs ? '' : 'none';
+        q('#sdVersion').style.display = songs ? 'none' : '';
+        q('#sdBrowse').style.display = songs ? 'none' : '';
+        q('#sdTabScripture').classList.toggle('on', !songs);
+        q('#sdTabSongs').classList.toggle('on', songs);
+        if (songs && !quiet) songsDesk.shown();
+        if (!quiet) (songs ? q('#sgInput') : q('#sdInput')).focus();
+    }
+
     function onKey(e) {
         e.stopPropagation();                     // controller shortcuts must not fire here
+        if (tab === 'songs') { songsDesk.onKey(e); return; }
         let t = e.target;
         if (t.tagName === 'SELECT') return;
         let inInput = t.id === 'sdInput';

@@ -479,6 +479,8 @@
 .itemrow[data-core="sermon"] .coreBadge    { background: #c58a12; }
 .itemrow[data-core="scripture"] { border-left-color: #a3324a !important; }
 .itemrow[data-core="scripture"] .coreBadge { background: #a3324a; }
+.itemrow[data-core="song"]      { border-left-color: #7b4fc9 !important; }
+.itemrow[data-core="song"] .coreBadge      { background: #7b4fc9; }
 
 /* CFF: short screens (church PCs, Windows display scaling): tighter rundown rows so
    all the core items, the preview and PLAY fit without scrolling */

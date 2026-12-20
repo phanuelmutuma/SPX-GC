@@ -758,6 +758,10 @@
 
 #gfx.scripture #text1 { letter-spacing: 0.06em; }
 
+/* ===== Song lyrics: the Scripture bar, two lines, no quote marks ===== */
+#gfx.song #text2::before, #gfx.song #text2::after { content: none; }
+#gfx.song #text2 { line-height: 1.3; }
+
 /* Off air (or hidden between messages) nothing keeps animating in the background. */
 #gfx:not(.live),
 #gfx:not(.live) *,
