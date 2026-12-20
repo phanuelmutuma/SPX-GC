@@ -24,7 +24,7 @@ function esc(s) {
 
 export function BiblePanel(onUse, onVersionsChanged) {
     const P = this;
-    let versions = [], bible = null, bookIdx = 0, chapter = 1, sel = null, anchor = null;
+    let allVersions = [], versions = [], bible = null, bookIdx = 0, chapter = 1, sel = null, anchor = null;
     let el = null;
 
     // ---------- open / close ----------
@@ -35,6 +35,7 @@ export function BiblePanel(onUse, onVersionsChanged) {
         let want = core.preferredVersion(versions.length ? versions : await core.getVersions());
         if (!versions.length || (bible && bible.id !== want)) await loadVersions(want);
         if (opts.search) { q('#bpSearch').value = opts.search; find(); }
+        if (opts.manage) { openManage(); return; }
         el.querySelector('#bpSearch').focus();
     };
     P.close = () => { if (el) el.style.display = 'none'; };
@@ -49,7 +50,7 @@ export function BiblePanel(onUse, onVersionsChanged) {
             <select id="bpVersion" title="Bible version"></select>
             <input id="bpSearch" type="text" placeholder="Reference (John 3:16-18, Yohana 3:16, Zaburi 23) or words to search" />
             <button id="bpGo" class="btn bg_blue">FIND</button>
-            <button id="bpInstall" class="btn bg_grey15" title="Install a Bible from your own XML or JSON file (stays on this PC)">+ INSTALL</button>
+            <button id="bpInstall" class="btn bg_grey15" title="Add, remove, hide or rename Bibles">BIBLES</button>
             <button id="bpClose" class="btn bg_grey15" title="Close (Esc)">✕</button>
           </div>
           <div class="bp-main">
@@ -69,18 +70,19 @@ export function BiblePanel(onUse, onVersionsChanged) {
           </div>
           <div id="bpLicense" class="bp-license"></div>
           <div id="bpInstallBox" class="bp-install">
-            <div class="bp-install-card">
-              <b>Install a Bible from your own file (JSON or XML)</b>
-              <p>JSON Bibles (books → chapters → verses, or a list of verses) and Zefania, OSIS, OpenSong, USFX and “Holy Bible XML” files work. The Bible is saved
-                 <i>only on this PC</i> and is never uploaded to GitHub, so install it on each church PC that needs it.</p>
-              <input id="bpFile" type="file" accept=".json,.xml,application/json,text/xml" />
-              <label>Name <input id="bpName" type="text" placeholder="New King James Version" /></label>
-              <label>Short name (shown on air) <input id="bpAbbr" type="text" placeholder="NKJV" maxlength="24" /></label>
-              <div id="bpInstallMsg" class="bp-msg"></div>
-              <div class="bp-install-buttons">
-                <button id="bpDoInstall" class="btn bg_green" disabled>INSTALL</button>
-                <button id="bpRemove" class="btn bg_red" title="Remove the installed Bible currently selected">REMOVE SELECTED</button>
-                <button id="bpCancel" class="btn bg_grey15">CLOSE</button>
+            <div class="bp-install-card bp-manage">
+              <div class="bp-manage-head"><b>BIBLES ON THIS PC</b><button id="bpCancel" class="btn bg_grey15" title="Close">✕</button></div>
+              <div class="bp-mhint">Tick = shown in the version list · the short name is what shows on air</div>
+              <div id="bpManageList" class="bp-manage-list"></div>
+              <div class="bp-add">
+                <b>ADD A BIBLE</b> <span class="bp-mhint">JSON or XML file · stays on this PC</span>
+                <input id="bpFile" type="file" accept=".json,.xml,application/json,text/xml" />
+                <div class="bp-add-row">
+                  <input id="bpName" type="text" placeholder="Full name" />
+                  <input id="bpAbbr" type="text" placeholder="Short name" maxlength="24" />
+                  <button id="bpDoInstall" class="btn bg_green" disabled>ADD</button>
+                </div>
+                <div id="bpInstallMsg" class="bp-msg"></div>
               </div>
             </div>
           </div>
@@ -97,18 +99,18 @@ export function BiblePanel(onUse, onVersionsChanged) {
         q('#bpSearch').addEventListener('keydown', ev => { if (ev.key === 'Enter') find(); });
         q('#bpUse').onclick = useOnDesk;
         q('#bpAdd').onclick = addItems;
-        q('#bpInstall').onclick = () => { q('#bpInstallBox').style.display = 'flex'; q('#bpInstallMsg').textContent = ''; };
+        q('#bpInstall').onclick = openManage;
         q('#bpCancel').onclick = () => { q('#bpInstallBox').style.display = 'none'; };
         q('#bpFile').onchange = readXml;
         q('#bpDoInstall').onclick = install;
-        q('#bpRemove').onclick = removeInstalled;
     }
     const q = s => el.querySelector(s);
     const toast = (msg, type) => { try { showMessageSlider(msg, type || 'info', false); } catch (e) { alert(msg); } };
 
     // ---------- versions ----------
     async function loadVersions(selectId) {
-        versions = await core.getVersions(true);
+        allVersions = await core.getVersions(true);
+        versions = allVersions.filter(v => !v.hidden);
         let s = q('#bpVersion');
         s.innerHTML = versions.map(v => `<option value="${esc(v.id)}">${esc(v.abbr)} – ${esc(v.name)}${v.builtin ? '' : ' (installed)'}</option>`).join('');
         let want = selectId || localStorage.getItem('spxBibleVersion') || (versions[0] && versions[0].id);
@@ -317,21 +319,61 @@ export function BiblePanel(onUse, onVersionsChanged) {
         let entry = await r.json();
         q('#bpInstallMsg').textContent = entry.name + ' installed.';
         pending = null; q('#bpFile').value = ''; q('#bpName').value = ''; q('#bpAbbr').value = ''; q('#bpDoInstall').disabled = true;
-        await loadVersions(entry.id);
-        if (onVersionsChanged) onVersionsChanged(entry.id);
-        q('#bpInstallBox').style.display = 'none';
+        await refreshAll(entry.id);
     }
 
-    async function removeInstalled() {
-        let id = q('#bpVersion').value, v = versions.find(x => x.id === id);
-        if (!v || v.builtin) { q('#bpInstallMsg').textContent = 'Select one of your installed Bibles in the version list first. Built-in Bibles cannot be removed.'; return; }
-        if (!confirm('Remove ' + v.name + ' from this PC?')) return;
-        await fetch('/bibleapi/remove', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ id: id }) });
-        q('#bpInstallMsg').textContent = v.name + ' removed.';
-        localStorage.removeItem('spxBibleVersion');
+    // ---------- manage Bibles ----------
+    function openManage() {
+        q('#bpInstallBox').style.display = 'flex';
+        q('#bpInstallMsg').textContent = '';
+        renderManage();
+    }
+
+    async function refreshAll(selectId) {
+        await loadVersions(selectId);
+        if (onVersionsChanged) onVersionsChanged(selectId);
+        renderManage();
+    }
+
+    async function manage(id, change) {
+        let r = await fetch('/bibleapi/manage', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(Object.assign({ id: id }, change)) });
+        if (!r.ok) { q('#bpInstallMsg').textContent = await r.text(); return; }
         core.forgetBible(id);
-        await loadVersions();
-        if (onVersionsChanged) onVersionsChanged();
+        await refreshAll(bible && bible.id);
+    }
+
+    function renderManage() {
+        let list = q('#bpManageList');
+        list.innerHTML = allVersions.map(v => `
+            <div class="bp-mrow${v.hidden ? ' off' : ''}" data-id="${esc(v.id)}">
+              <input type="checkbox" class="bp-show" ${v.hidden ? '' : 'checked'} title="Show in the version list" />
+              <input type="text" class="bp-abbr" value="${esc(v.abbr)}" maxlength="24" title="Short name (shown on air)" />
+              <span class="bp-mname" title="${esc(v.license || '')}">${esc(v.name)}</span>
+              <span class="bp-tag">${v.builtin ? 'built-in' : 'added'}</span>
+              ${v.builtin ? '<span class="bp-noremove"></span>' : '<button class="btn bg_red bp-del" title="Remove from this PC">REMOVE</button>'}
+            </div>`).join('');
+        list.querySelectorAll('.bp-mrow').forEach(rowEl => {
+            let id = rowEl.dataset.id, v = allVersions.find(x => x.id === id);
+            rowEl.querySelector('.bp-show').onchange = ev => {
+                if (!ev.target.checked && allVersions.filter(x => !x.hidden).length <= 1) {
+                    ev.target.checked = true; q('#bpInstallMsg').textContent = 'Keep at least one Bible shown.'; return;
+                }
+                manage(id, { hidden: !ev.target.checked });
+            };
+            let abbr = rowEl.querySelector('.bp-abbr');
+            let saveAbbr = () => { let val = abbr.value.trim(); if (val && val !== v.abbr) manage(id, { abbr: val }); else abbr.value = v.abbr; };
+            abbr.onchange = saveAbbr;
+            abbr.onkeydown = ev => { if (ev.key === 'Enter') { ev.preventDefault(); abbr.blur(); } };
+            let del = rowEl.querySelector('.bp-del');
+            if (del) del.onclick = async () => {
+                if (!confirm('Remove ' + v.name + ' from this PC?')) return;
+                await fetch('/bibleapi/remove', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ id: id }) });
+                q('#bpInstallMsg').textContent = v.name + ' removed.';
+                if (localStorage.getItem('spxBibleVersion') === id) localStorage.removeItem('spxBibleVersion');
+                core.forgetBible(id);
+                await refreshAll();
+            };
+        });
     }
 }
 

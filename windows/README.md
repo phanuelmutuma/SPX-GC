@@ -40,16 +40,17 @@ and each church PC picks them up with one double-click.
 
 The **SCRIPTURE** box under the preview puts Bible verses on air.
 
-- **Before the service:** click **EDIT** under *Sermon verses*, paste the
-  pastor's verses (e.g. `John 3:16; Romans 8:28; Zaburi 23`) and click **DONE**.
-- **During the sermon:** press **↓** (or click a verse in the list) to put the
-  next verse on air. Long passages are split into screens: **→** / **←** move
-  through them. **Esc** takes the verse off and the loop carries on.
-- **Unplanned verse:** type it (e.g. `Isaiah 1:18`), press **Enter** to check
-  it, and **Enter** again to put it on air.
-- The version box (KJV / Swahili / Kikuyu) switches the language, even while a
-  verse is on air. **BROWSE** opens the whole Bible for reading, word search and
-  installing your own Bible (JSON or XML) on this PC.
+- **Type a verse** (e.g. `Isaiah 1:18`). Suggestions appear as you type: use
+  **↓ / ↑** and **Enter** (or click) to pick one. The card shows **READY**;
+  press **Enter** (or double-click the card) to put it on air.
+- Long passages are split into screens: **→** / **←** move through them.
+  **Esc** takes the verse off and the loop carries on.
+- **RECENT** keeps the verses already shown. Click one to check it, double-click
+  (or **Enter**) to put it on air again.
+- The version box switches the Bible, even while a verse is on air.
+  **Manage Bibles…** at the bottom of that box (or **BROWSE → BIBLES**) adds a
+  Bible from a JSON or XML file, removes it, hides it from the list, or changes
+  its short name (the name shown on air). Bibles you add stay on this PC only.
 
 ## Getting the latest changes
 

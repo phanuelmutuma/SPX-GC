@@ -233,3 +233,63 @@
 #scriptureDesk .sd-item.live { box-shadow: inset 4px 0 0 #e03b3b; }
 #scriptureDesk .sd-item.bad { color: #ff9b9b; }
 #scriptureDesk .sd-n { display: inline-block; width: 22px; color: #8fb6ff; font-weight: 700; }
+
+/* ---------- Smaller preview: show only the lower-third strip (bottom half of the picture) ---------- */
+#previewBG {
+    height: auto !important;
+    aspect-ratio: 16 / 4.5;
+}
+#previewBG #previewIF {
+    margin-top: -28.125%;        /* half of the 16:9 height, as a share of the width */
+}
+
+/* ---------- desk: suggestions, recent, tighter spacing ---------- */
+#scriptureDesk { padding: 8px; }
+#scriptureDesk .sd-search { position: relative; }
+#scriptureDesk input[type="text"] { margin: 6px 0; height: 34px; }
+#scriptureDesk .sd-suggest {
+    display: none;
+    position: absolute; left: 0; right: 0; top: 40px; z-index: 50;
+    background: #161a20; border: 1px solid #5b8de0; border-radius: 4px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6); max-height: 320px; overflow-y: auto;
+}
+#scriptureDesk .sd-sug {
+    display: flex; gap: 10px; align-items: baseline;
+    padding: 6px 10px; cursor: pointer; font-size: 14px; white-space: nowrap;
+}
+#scriptureDesk .sd-sug b { flex: 0 0 auto; }
+#scriptureDesk .sd-sug span { flex: 1; overflow: hidden; text-overflow: ellipsis; color: #9aa6b5; font-size: 12px; }
+#scriptureDesk .sd-sug:hover, #scriptureDesk .sd-sug.on { background: #24518f; }
+#scriptureDesk .sd-sug.on span, #scriptureDesk .sd-sug:hover span { color: #d8e4f5; }
+#scriptureDesk .sd-card { min-height: 44px; margin-bottom: 6px; cursor: default; }
+#scriptureDesk .sd-card.ready { cursor: pointer; }
+#scriptureDesk .sd-state:empty, #scriptureDesk .sd-ref:empty, #scriptureDesk .sd-text:empty { display: none; }
+#scriptureDesk .sd-list-head { margin-top: 8px; }
+#scriptureDesk .sd-list { max-height: 260px; overflow-y: auto; }
+#scriptureDesk .sd-item { padding: 4px 8px; font-size: 13px; user-select: none; }
+#scriptureDesk .sd-empty { font-size: 12px; color: #8a95a3; padding: 4px 2px; }
+#scriptureDesk .sd-page:empty { min-width: 8px; }
+
+/* ---------- Manage Bibles ---------- */
+#biblePanel .bp-manage { width: 640px; max-width: 94vw; gap: 8px; }
+#biblePanel .bp-manage-head { display: flex; justify-content: space-between; align-items: center; }
+#biblePanel .bp-manage-head .btn { padding: 2px 10px; }
+#biblePanel .bp-mhint { font-size: 11px; color: #8a95a3; }
+#biblePanel .bp-manage-list { max-height: 46vh; overflow-y: auto; border: 1px solid #2c333d; border-radius: 4px; }
+#biblePanel .bp-mrow { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-bottom: 1px solid #2c333d; }
+#biblePanel .bp-mrow:last-child { border-bottom: 0; }
+#biblePanel .bp-mrow.off .bp-mname, #biblePanel .bp-mrow.off .bp-abbr { opacity: 0.45; }
+#biblePanel .bp-mrow input[type="checkbox"] { width: 16px; height: 16px; margin: 0; flex: 0 0 auto; }
+#biblePanel .bp-mrow .bp-abbr { width: 80px; flex: 0 0 auto; margin: 0; height: 26px; padding: 2px 6px; font-weight: bold; }
+#biblePanel .bp-mname { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+#biblePanel .bp-tag { font-size: 10px; color: #8a95a3; text-transform: uppercase; flex: 0 0 auto; }
+#biblePanel .bp-mrow .bp-del { padding: 2px 8px; font-size: 11px; flex: 0 0 auto; }
+#biblePanel .bp-noremove { width: 72px; flex: 0 0 auto; }
+#biblePanel .bp-add { border-top: 1px solid #2c333d; padding-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+#biblePanel .bp-add-row { display: flex; gap: 6px; }
+#biblePanel .bp-add-row input { margin: 0; height: 30px; }
+#biblePanel .bp-add-row #bpName { flex: 1; }
+#biblePanel .bp-add-row #bpAbbr { width: 110px; }
+#scriptureDesk .sd-head { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+#scriptureDesk .sd-head select { flex: 1 1 auto; min-width: 0; width: auto; }
+#scriptureDesk .sd-head .btn { flex: 0 0 auto; }

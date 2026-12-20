@@ -1851,10 +1851,44 @@ function readJsonFileSafe(file, fallback) {
 	try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { return fallback; }
 }
 
+// installed/settings.json (this PC only): { hidden: [ids], abbr: { id: "short name" } }
+function bibleSettings() {
+	let s = readJsonFileSafe(bibleDir('installed/settings.json'), {});
+	return { hidden: Array.isArray(s.hidden) ? s.hidden : [], abbr: s.abbr && typeof s.abbr === 'object' ? s.abbr : {} };
+}
+
 router.get('/bibleapi/list', spxAuth.CheckLogin, (req, res) => {
 	let builtin = readJsonFileSafe(bibleDir('data/builtin.json'), []).map(b => Object.assign({ builtin: true }, b));
 	let installed = readJsonFileSafe(bibleDir('installed/index.json'), []).map(b => Object.assign({ builtin: false }, b));
-	res.json(builtin.concat(installed));
+	let settings = bibleSettings();
+	res.json(builtin.concat(installed).map(b => {
+		if (settings.abbr[b.id]) b.abbr = settings.abbr[b.id];
+		b.hidden = settings.hidden.indexOf(b.id) >= 0;
+		return b;
+	}));
+});
+
+// Show/hide a version, or change its short name (shown on air)
+router.post('/bibleapi/manage', spxAuth.CheckLogin, bibleBodyParser, (req, res) => {
+	try {
+		let body = JSON.parse(req.body || '{}');
+		let id = String(body.id || '');
+		if (!/^[a-z0-9-]+$/.test(id)) throw 'Unknown Bible.';
+		let settings = bibleSettings();
+		if (body.hidden !== undefined) {
+			settings.hidden = settings.hidden.filter(x => x !== id);
+			if (body.hidden) settings.hidden.push(id);
+		}
+		if (body.abbr !== undefined) {
+			let abbr = String(body.abbr).trim().slice(0, 24);
+			if (abbr) settings.abbr[id] = abbr; else delete settings.abbr[id];
+		}
+		fs.mkdirSync(bibleDir('installed'), { recursive: true });
+		fs.writeFileSync(bibleDir('installed/settings.json'), JSON.stringify(settings, null, 1));
+		res.json(settings);
+	} catch (error) {
+		res.status(400).send('Could not change the Bible: ' + error);
+	}
 });
 
 router.post('/bibleapi/install', spxAuth.CheckLogin, bibleBodyParser, (req, res) => {

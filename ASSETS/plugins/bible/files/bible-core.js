@@ -45,6 +45,7 @@ export async function getBible(id) {
             let v = (await getVersions()).find(x => x.id === id);
             if (!v) throw 'Unknown Bible version ' + id;
             let data = await (await fetch(ROOT + v.file)).json();
+            data.abbr = v.abbr || data.abbr;      // short name can be changed in Manage Bibles
             data.books.forEach((b, k) => { if (b.i === undefined) b.i = k; });
             data.byIndex = {};
             data.books.forEach((b, k) => { data.byIndex[b.i] = k; });
@@ -133,4 +134,69 @@ export function pagesOf(bible, p) {
         f17: bible.abbr || '',
         f1: c.map(x => x.t).join(' ')
     }));
+}
+
+// ---------- suggestions while typing (like a search box) ----------
+// Returns up to 8 of { label, hint, text, passage }: accepting one puts `text` in the box;
+// when `passage` is set it is a complete reference ready to show.
+function bookMatches(bible, part) {
+    let n = norm(part);
+    if (!n) return [];
+    let scored = [];
+    bible.books.forEach((b, k) => {
+        let local = norm(b.n), en = norm(b.en), extra = (ABBR[b.i] || []).concat(otherNames[b.i] || []);
+        let score = local === n || en === n ? 0 : local.startsWith(n) ? 1 : en.startsWith(n) ? 2
+            : extra.some(x => x === n) ? 3 : extra.some(x => x.startsWith(n)) ? 4 : -1;
+        if (score >= 0) scored.push({ k: k, score: score });
+    });
+    scored.sort((a, b) => a.score - b.score || a.k - b.k);
+    return scored.map(x => bible.books[x.k]);
+}
+
+export function suggest(bible, text) {
+    let t = String(text || '').replace(/\s+/g, ' ').replace(/^\s+/, '');
+    let m = t.match(/^((?:[1-3]\s?)?[^\d:.]*?)\s*(?:(\d+)\s*(?:([:.])\s*(\d*)\s*(?:[-–]\s*(\d*))?)?)?\s*$/);
+    if (!bible || !m || !/[^\s\d]/.test(m[1])) return [];
+    let books = bookMatches(bible, m[1]);
+    if (!books.length) return [];
+    let out = [];
+    if (!m[2]) {
+        books.slice(0, 8).forEach(b => out.push({
+            label: b.n + (norm(b.n) !== norm(b.en) ? '  ·  ' + b.en : ''),
+            hint: b.c.length + (b.c.length === 1 ? ' chapter' : ' chapters'),
+            text: b.n + ' ', passage: null
+        }));
+        return out;
+    }
+    let b = books[0], chTyped = m[2];
+    if (!m[3]) {
+        // chapters that start with the digits typed
+        for (let c = 1; c <= b.c.length && out.length < 8; c++) {
+            if (String(c).startsWith(chTyped)) {
+                let nv = b.c[c - 1].length;
+                if (String(c) === chTyped) out.push({ label: b.n + ' ' + c, hint: 'whole chapter · ' + nv + ' verses', text: b.n + ' ' + c, passage: { bi: b.i, ch: c, v1: 1, v2: nv } });
+                out.push({ label: b.n + ' ' + c + ':', hint: 'pick a verse (' + nv + ')', text: b.n + ' ' + c + ':', passage: null });
+            }
+        }
+        return out.slice(0, 8);
+    }
+    let ch = parseInt(chTyped, 10);
+    if (ch < 1 || ch > b.c.length) return [];
+    let vs = b.c[ch - 1], vTyped = m[4] || '', v2Typed = m[5] || '';
+    if (vTyped && /[-–]/.test(t)) {
+        let v1 = parseInt(vTyped, 10), v2 = parseInt(v2Typed || vTyped, 10);
+        if (v1 >= 1 && v1 <= vs.length) {
+            v2 = Math.min(Math.max(v2, v1), vs.length);
+            let p = { bi: b.i, ch: ch, v1: v1, v2: v2 };
+            out.push({ label: refText(bible, p), hint: vs[v1 - 1] || '', text: refText(bible, p), passage: p });
+        }
+        return out;
+    }
+    for (let v = 1; v <= vs.length && out.length < 8; v++) {
+        if (!vTyped || String(v).startsWith(vTyped)) {
+            let p = { bi: b.i, ch: ch, v1: v, v2: v };
+            out.push({ label: refText(bible, p), hint: vs[v - 1] || '', text: refText(bible, p), passage: p });
+        }
+    }
+    return out;
 }
