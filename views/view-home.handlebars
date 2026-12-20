@@ -19,8 +19,10 @@
   <script src="/js/axios.min.js"></script>
   <script src="/js/anime.min.js"></script>
   <script>
-    function website() {
-      window.open('https://spxgraphics.com', '_spx');
+    // the church's main rundown; the project list if it is not there
+    function openService() {
+      let url = '/gc/' + encodeURIComponent('CFF Thika Kisii Estate') + '/' + encodeURIComponent('Service Rundown');
+      fetch(url, { method: 'HEAD' }).then(r => { document.location = r.ok ? url : '/shows'; }).catch(() => { document.location = url; });
     }
 
     function start() {
@@ -158,6 +160,29 @@
     box-shadow: rgba(0, 0, 0, 0.267) 0px 0px 6px;
   }
 
+
+  /* ---- CFF welcome ---- */
+  .cffHome { max-width: 980px; margin: 0 auto; padding: 1.2em 1em 2em; }
+  .cffHero { display: flex; align-items: center; gap: 1.2em; margin-bottom: 1.4em; }
+  .cffLogo { width: 92px; height: 92px; border-radius: 22px; background: #f4f6f9; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 14px rgba(0,0,0,0.35); flex: 0 0 auto; }
+  .cffLogo img { max-width: 70%; max-height: 70%; }
+  .cffHero h1 { margin: 0; font-size: 2.1em; color: #fff; letter-spacing: 0.02em; }
+  .cffSub { font-size: 1.1em; color: #d7dde5; margin-top: 0.15em; }
+  .cffSub2 { font-size: 0.85em; color: #8f9aa8; margin-top: 0.3em; }
+  .cffGo { display: block; width: 100%; margin: 0.4em 0 0.6em; padding: 0.9em 1em; font-size: 1.25em; font-weight: 700; letter-spacing: 0.08em;
+           color: #fff; background: #2e9a4e; border: 0; border-radius: 6px; cursor: pointer; box-shadow: 0 3px 10px rgba(0,0,0,0.3); }
+  .cffGo:hover { background: #33ad57; }
+  .cffButtons .btn { font-size: 0.95em; }
+  .cffCards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 1.8em; }
+  .cffCard { background: #2b3440; border-radius: 8px; padding: 1em 1.1em; border-top: 4px solid #6b7280; box-shadow: 0 2px 8px rgba(0,0,0,0.25); }
+  .cffCard > b { display: block; color: #fff; letter-spacing: 0.05em; text-transform: uppercase; font-size: 0.85em; margin-bottom: 0.5em; }
+  .cffCard p { margin: 0; color: #b9c1cc; font-size: 0.85em; line-height: 1.5; }
+  .cffCard.c-look { border-top-color: #2f74d0; }
+  .cffCard.c-scripture { border-top-color: #a3324a; }
+  .cffCard.c-songs { border-top-color: #7b4fc9; }
+  .cffCredit { margin-top: 2.2em; text-align: center; font-size: 0.75em; color: #7d8794; }
+  .cffCredit a { color: #9fb1c6; }
+  @media (max-width: 760px) { .cffCards { grid-template-columns: 1fr; } }
   </style>
 
 </head>
@@ -194,60 +219,44 @@
             </TR>
           </table>
           <hr class="h2hr"><!-- =========================================== -->
-          <table style="width: 100%;" cellspacing="10" border="0">
-            <tr>
-              <td>
-                <div>
-                  <img src="/img/SPX_glossy_255_Transparent_Shadow.png" style="height: 4.0em; float:right; margin-right: 1em;">
-                  <h1 style="padding:0px; margin:0px; font-size: 1.0em;">CFF SPX</h1>
-                  <span class="spxInfotext" style="font-size: 0.8em; opacity:0.5;">
-                    {{lang 'general.slogan'}}<BR>
-                  </span>
-                </div>
+          <div class="cffHome">
+            <div class="cffHero">
+              <div class="cffLogo"><img src="/templates/custom/Geo_LowerThirds_1.0/images/cff-logo.png" alt="CFF"></div>
+              <div>
+                <h1>CFF SPX</h1>
+                <div class="cffSub">Service graphics for <b>CFF Thika Kisii Estate</b></div>
+                <div class="cffSub2">Lower thirds, Scripture and song lyrics for the livestream.</div>
+              </div>
+            </div>
 
-                <div style="clear:both;">&nbsp;</div>
+            {{#if greeting}}
+              <div class="greeting" id="greeting">{{greeting}}</div>
+            {{/if}}
 
-                {{#if greeting}}
-                  <div class="greeting" id="greeting">{{greeting}}</div>
-                {{/if}}
+            <button class="cffGo ripple" onclick="openService()">OPEN SERVICE RUNDOWN &nbsp;▶</button>
+            <div class="spxFlexContainer cffButtons">
+              <button onmouseover="tip('{{lang 'hover.navishows'}}');" class="spxformtext btn spxFlexItem bg_grey15 ripple" onclick="start();">{{lang 'button.launch'}}</button>
+              <button onmouseover="tip('{{lang 'hover.config'}}');" class="spxformtext btn spxFlexItem bg_grey15 ripple" onclick="appconfig()"><i class="fas fa-wrench"></i>&nbsp;{{lang 'button.config'}}</button>
+              <button onmouseover="tip('{{lang 'hover.docs'}}');" class="spxformtext btn spxFlexItem bg_grey15 ripple" onclick="help('/')">{{lang 'button.help'}}</button>
+            </div>
 
-                <div class="spxFlexContainer">
-                  <button onmouseover="tip('{{lang 'hover.navishows'}}');" class="spxformtext btn spxFlexItem bg_orange ripple" onclick="start();">{{lang 'button.launch'}}</button>
-                  <button onmouseover="tip('{{lang 'hover.config'}}');" class="spxformtext btn spxFlexItem bg_grey15 ripple" onclick="appconfig()"><i class="fas fa-wrench"></i>&nbsp;{{lang 'button.config'}}</button>
-                  <button onmouseover="tip('{{lang 'hover.docs'}}');" class="spxformtext btn spxFlexItem bg_blue ripple" onclick="help('/')">{{lang 'button.help'}}</button>
-                  <button onmouseover="tip('spxgraphics.com');" class="spxformtext btn spxFlexItem bg_blue ripple" onclick="website()">website</button>
-                </div>
+            <div class="cffCards">
+              <div class="cffCard c-look">
+                <b>Before the service</b>
+                <p>Check the <b>SHOW LOOK</b> card, then PLAY the <b>LOOP</b> so the welcome messages run.</p>
+              </div>
+              <div class="cffCard c-scripture">
+                <b>Scripture</b>
+                <p>Type a verse such as <i>John 3:16</i> in the <b>SCRIPTURE</b> tab. <b>Enter</b> puts it on air, <b>↓ ↑</b> move through the verses, <b>Esc</b> takes it off.</p>
+              </div>
+              <div class="cffCard c-songs">
+                <b>Songs</b>
+                <p>Search a title or a few words in the <b>SONGS</b> tab. Click lines to put them on air, <b>↓ ↑</b> for the next lines, <b>Esc</b> off.</p>
+              </div>
+            </div>
 
-                <!-- Notifications from the SPX messaging service: -->
-                <div class="message-upgrade" id="upgradeinfo" style="display:none">
-                  <div class="messagedate" id="upgrade_date"></div>
-                  <div class="messageheadline" id="upgrade_head"></div>
-                  <div class="messagebody" id="upgrade_body"></div><BR>
-                  <div id="notificationlink" class="message-upgrade"><span id="upgrade_call"></span><a href="" id="upgrade_link"></a></div>
-                </div>
-
-                <div class="message-info" id="messageinfo" style="display:none">
-                  <div class="messagedate" id="message_date"></div>
-                  <div class="messageheadline" id="message_head"></div>
-                  <div class="messagebody" id="message_body"></div><BR>
-                  <div id="messagelink" class="message-info"><span id="message_call"></span><a href="" id="message_link"></a></div>
-                </div>
-
-                <BR>
-
-                <!-- server / msgsrvs / notifications -->
-                <div id="promo" style="opacity: 0;">
-                  <A id="homepagepromolink" href="https://spxgraphics.com/software" target="_mothership">
-                    <img id="homepagepromopict" class="auto-resizable-iframe" SRC="/img/welcome-splash-tiers.png" alt="Splash screen promo">
-                  </A>
-                </div>
-              </td>
-            </tr>
-          </table>
-
-
-
-          
+            <div class="cffCredit">Built on the open-source <a href="https://github.com/TuomoKu/SPX-GC" target="_blank">SPX Graphics Controller</a> by SPX Graphics.</div>
+          </div>
         </div><!-- itemlist ended -->
       </div><!-- center wrapper ended -->
     </div><!-- content ended -->
@@ -255,7 +264,6 @@
 
     {{>footer}}
 
-    <div class="box sb4">Questions or comments?</div>
   </div><!-- MAINwrapper ended -->
 
 
@@ -286,21 +294,6 @@
     document.getElementById('upgradeBubble').style.display="none";
     heartbeat(202); // page identifier
 
-    {{#ifValue config.general.allowstats false}}
-      console.log('No version checking.');
-    {{else}}
-      // console.log('stats permitted');
-      getMessages('{{{curVerInfo}}}');
-    {{/ifValue}}
-
-      // fade in promo after a little delay
-      anime({
-          targets:    '#promo',
-          easing:     'linear',
-          opacity:    1,
-          duration:   300,
-          delay:      200
-      });
 
 
     // show message when page loaded

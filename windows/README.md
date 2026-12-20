@@ -76,12 +76,15 @@ Bibles come from the church presenter's online library.
   type the 6-digit code from the email. The PC stays signed in and gets the
   latest songs every minute (**⟳** gets them now). Songs are kept on the PC, so
   they still work without internet.
-- The presenter's **SET LIST** is listed at the bottom. Click a song, or type a
-  title or a few words of the lyrics in the search box.
+- Type a title or a few words of the lyrics in the search box to find a song.
 - A song's lines are listed by Verse / Chorus / Bridge. Click lines (or press
   **Enter**) to put them on air; **↓ / ↑** move to the next / previous lines.
   **Esc** takes them off.
 - If the rundown has no **SONG** item, press **ADD A SONG ITEM**.
+- **Look** (bottom of the tab) picks how lyrics show: **Auto** (a white bar, or
+  the dark bar with the Christmas themes), **White bar**, **Dark bar**,
+  **Full-width band** or **Lyrics only** (no box). It changes the graphic at
+  once, even while it is on air. The tab colours follow the SHOW LOOK card.
 - Bibles from the library appear in the Scripture version box too.
 
 ## Getting the latest changes

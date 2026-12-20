@@ -1,0 +1,127 @@
+/* Song lyrics (SONG.html), in the same look as the Pill / Scripture lower thirds:
+   the song title in the theme's coloured tab, the lyrics in a dark bar below it.
+   song.js sets the colours and the tab font from the SHOW LOOK card. */
+@font-face {
+    font-family: "PILL-MONTSERRAT";
+    src: url("../fonts/Montserrat-Bold.ttf") format("truetype");
+    font-weight: 700 900;
+}
+@font-face {
+    font-family: "PILL-ENCODE";
+    src: url("../fonts/EncodeSansSemiExpanded-Black.ttf") format("truetype");
+    font-weight: 700 900;
+}
+
+:root {
+    --song-tab-a: rgb(255, 176, 32);
+    --song-tab-b: rgb(255, 94, 0);
+    --song-bar-a: rgb(46, 4, 4);
+    --song-bar-b: rgb(122, 10, 6);
+    --song-outline: rgba(255, 255, 255, 0.92);
+    --song-tab-font: "PILL-ENCODE", "Arial Black", Arial, sans-serif;
+}
+
+html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; }
+.SPXWindow { position: absolute; inset: 0; }
+#hiddenSpxData { display: none; }
+
+.card {
+    position: absolute;
+    left: 50%;
+    bottom: 6vh;
+    transform: translateX(-50%);
+    min-width: 36vw;
+    max-width: 86vw;
+    box-sizing: border-box;
+    opacity: 0;
+    transition: width 0.35s cubic-bezier(.3, .7, .2, 1);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+/* the song title: the same tab the pills use */
+.title {
+    position: relative;
+    z-index: 1;
+    margin-left: 2.2vw;
+    margin-bottom: -0.15vw;
+    padding: 0.55vw 2.4vw 0.5vw;
+    border-radius: 1.4vw 1.4vw 0 0;
+    background: linear-gradient(90deg, var(--song-tab-a), var(--song-tab-b));
+    font-family: var(--song-tab-font);
+    font-weight: 900;
+    font-size: 1.15vw;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #fff;
+    white-space: nowrap;
+    text-shadow: 0 0.08vw 0.2vw rgba(0, 0, 0, 0.35);
+}
+.card.no-title .title { display: none; }
+
+/* the lyrics */
+.bar {
+    position: relative;
+    z-index: 2;
+    align-self: stretch;
+    box-sizing: border-box;
+    padding: 1vw 3vw 1.15vw;
+    border: 0.14vw solid var(--song-outline);
+    border-radius: 0.9vw;
+    background: linear-gradient(100deg, var(--song-bar-a) 0%, var(--song-bar-b) 100%);
+    box-shadow: 0 0.5vw 1.6vw rgba(0, 0, 0, 0.4);
+    text-align: center;
+}
+
+.lines {
+    font-family: "PILL-MONTSERRAT", "Arial", sans-serif;
+    font-weight: 700;
+    font-size: 2.45vw;
+    line-height: 1.32;
+    color: #fff;
+}
+.lines .line { display: block; white-space: nowrap; }
+.lines.wrap .line { white-space: normal; }
+
+/* ---- white bar: every theme except the Christmas ones ---- */
+.card.light .bar {
+    border: 0;
+    border-bottom: 0.32vw solid var(--song-tab-b);
+    background: linear-gradient(180deg, #ffffff 0%, #f1f3f6 100%);
+    box-shadow: 0 0.5vw 1.6vw rgba(0, 0, 0, 0.35);
+}
+.card.light .lines { color: #15181f; }
+
+/* ---- full-width band: dark across the bottom of the screen ---- */
+.card.band {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    max-width: none;
+    transform: none;
+}
+.card.band .title { margin-left: 7vw; }
+.card.band .bar {
+    border: 0;
+    border-top: 0.28vw solid var(--song-tab-b);
+    border-radius: 0;
+    padding: 1.2vw 7vw 2.6vw;
+    background: linear-gradient(180deg, rgba(8, 10, 16, 0.80) 0%, rgba(8, 10, 16, 0.92) 100%);
+    box-shadow: none;
+}
+
+/* ---- lyrics only: no box, white text with a shadow ---- */
+.card.plain .bar {
+    border: 0;
+    background: none;
+    box-shadow: none;
+    padding-top: 0.6vw;
+}
+.card.plain .title { margin-left: auto; margin-right: auto; border-radius: 1.4vw; margin-bottom: 0.2vw; }
+.card.plain { align-items: center; }
+.card.plain .lines {
+    font-size: 2.7vw;
+    text-shadow: 0 0 0.5vw rgba(0, 0, 0, 0.85), 0 0.12vw 0.25vw rgba(0, 0, 0, 0.9), 0 0 1.4vw rgba(0, 0, 0, 0.6);
+}

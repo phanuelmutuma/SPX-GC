@@ -1988,11 +1988,17 @@ router.post('/gc/saveItemChanges', spxAuth.CheckLogin, async (req, res) => {
 		RundownData.templates.forEach((template, TemplateIdx) => {
 			if (template.itemID == req.body.epoch) {
 				req.body.DataFields.forEach(function (PostField) {
+					let found = false;
 					RundownData.templates[TemplateIdx].DataFields.forEach(function (JsonField) {
 						if (PostField.field == JsonField.field) {
 							JsonField.value = PostField.value;
+							found = true;
 						}
 					});
+					// a setting newer than the item (e.g. the Songs desk's look, f18) is added to it
+					if (!found && /^f\d+$/.test(String(PostField.field || ''))) {
+						RundownData.templates[TemplateIdx].DataFields.push({ field: PostField.field, ftype: 'hidden', value: PostField.value });
+					}
 					DataFieldsForCollapsePreview = RundownData.templates[TemplateIdx].DataFields;
 				});
 			}

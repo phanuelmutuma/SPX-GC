@@ -5,13 +5,11 @@
     <title>Song</title>
     <script src="js/lib/anime.min.js"></script>
     <script src="js/spx_interface.js"></script>
-    <link rel="stylesheet" href="css/styles.css" />
-    <link rel="stylesheet" id="DynamicTheme" href="themes/Default.css" />
-    <link rel="stylesheet" href="css/pill.css" />
+    <link rel="stylesheet" href="css/song.css" />
+    <script src="js/song.js"></script>
     <script>
-        window.PILL_LAYOUT = 'song';
         window.SPXGCTemplateDefinition = {
-            "description": "Song lyrics lower third (title + two lines, look set by the SHOW LOOK card)",
+            "description": "Song lyrics: a card at the bottom of the screen with the song title and two lines (accent colour from the SHOW LOOK card)",
             "playserver": "OVERLAY",
             "playchannel": "1",
             "playlayer": "3",
@@ -22,13 +20,26 @@
             "DataFields": [
                 {
                     "ftype": "instruction",
-                    "value": "Sent from the Songs desk: song title in the tab, two lyric lines in the main bar."
+                    "value": "Sent from the Songs desk: the song title and two lyric lines."
                 },
                 {
                     "field": "f0",
                     "ftype": "textfield",
                     "title": "Song title (optional)",
                     "value": "Amazing Grace"
+                },
+                {
+                    "field": "f18",
+                    "ftype": "dropdown",
+                    "title": "Look",
+                    "value": "auto",
+                    "items": [
+                        { "text": "Auto (white; dark for the Christmas themes)", "value": "auto" },
+                        { "text": "White bar", "value": "white" },
+                        { "text": "Dark bar", "value": "dark" },
+                        { "text": "Full-width band", "value": "band" },
+                        { "text": "Lyrics only (no box)", "value": "plain" }
+                    ]
                 },
                 {
                     "field": "f1",
@@ -39,11 +50,10 @@
             ]
         };
     </script>
-    <script src="js/pill.js"></script>
 </head>
 <body>
     <div class="SPXWindow"></div>
     <div id="hiddenSpxData"></div>
-    <script>buildPill();</script>
+    <script>buildSong();</script>
 </body>
 </html>

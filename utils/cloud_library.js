@@ -61,11 +61,11 @@ function cleanHost(h) {
         return u.origin;
     }
 
-    async function api(a, method, route, body, raw) {
+    async function api(a, method, route, body, raw, timeoutMs) {
         let headers = {};
         if (a.token) headers.Authorization = 'Bearer ' + a.token;
         if (body !== undefined) headers['Content-Type'] = 'application/json';
-        let res = await fetch(a.host + route, { method, headers, body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(30000) });
+        let res = await fetch(a.host + route, { method, headers, body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(timeoutMs || 30000) });
         if (raw && res.ok) return res;
         let data = await res.json().catch(() => ({}));
         if (!res.ok) {
@@ -106,33 +106,44 @@ function cleanHost(h) {
 
             let state = readJson(dir('state.json'), { etags: {} });
             let changed = 0;
-            async function fetchAll(keys) {
-                for (let i = 0; i < keys.length; i += 6) {
-                    await Promise.all(keys.slice(i, i + 6).map(async k => {
+            // batch: files at once; big: a Bible text (several MB) gets minutes, and one that
+            // fails is tried again next time without stopping the rest
+            async function fetchAll(keys, batch, big) {
+                let failed = [];
+                for (let i = 0; i < keys.length; i += batch) {
+                    await Promise.all(keys.slice(i, i + batch).map(async k => {
                         if (state.etags[k] === remote[k] && fs.existsSync(dir('raw', k))) return;
-                        let res = await api(a, 'GET', '/v1/files/' + encodeURIComponent(k), undefined, true);
-                        let buf = Buffer.from(await res.arrayBuffer());
-                        fs.mkdirSync(path.dirname(dir('raw', k)), { recursive: true });
-                        fs.writeFileSync(dir('raw', k), buf);
-                        state.etags[k] = remote[k];
-                        changed++;
+                        try {
+                            let res = await api(a, 'GET', '/v1/files/' + encodeURIComponent(k), undefined, true, big ? 10 * 60 * 1000 : 60 * 1000);
+                            let buf = Buffer.from(await res.arrayBuffer());
+                            fs.mkdirSync(path.dirname(dir('raw', k)), { recursive: true });
+                            fs.writeFileSync(dir('raw', k), buf);
+                            state.etags[k] = remote[k];
+                            changed++;
+                        } catch (e) {
+                            if (!big || e.status === 401) throw e;
+                            failed.push(k);
+                            logger.warn('Church library: could not get ' + k + ' (' + (e.message || e) + ')');
+                        }
                     }));
+                    writeJson(dir('state.json'), state);   // keep progress if the sync stops later
                 }
+                return failed;
             }
-            // records first; then only the Bible texts that a Bible record names
+            // records first (songs show as soon as they are in), then only the Bible texts a Bible record names
             let all = Object.keys(remote);
-            await fetchAll(all.filter(k => !k.startsWith('bibles/files/')));
-            let inUse = bibleFilesInUse();
-            await fetchAll(all.filter(k => k.startsWith('bibles/files/') && inUse.has(k.slice('bibles/files/'.length))));
+            await fetchAll(all.filter(k => !k.startsWith('bibles/files/')), 6, false);
             // files removed from the library
             Object.keys(state.etags).forEach(k => {
                 if (remote[k] === undefined) { fs.rmSync(dir('raw', k), { force: true }); delete state.etags[k]; changed++; }
             });
             writeJson(dir('state.json'), state);
-            if (changed || !fs.existsSync(dir('songs.json'))) rebuild();
+            if (changed || !fs.existsSync(dir('songs.json'))) { rebuild(); changed = 0; }
+            let inUse = bibleFilesInUse();
+            let failed = await fetchAll(all.filter(k => k.startsWith('bibles/files/') && inUse.has(k.slice('bibles/files/'.length))), 2, true);
+            if (changed) rebuild();
             status.lastSync = new Date().toISOString();
-            status.lastError = '';
-            if (changed) logger.info('Church library: ' + changed + ' file(s) updated');
+            status.lastError = failed.length ? failed.length + ' Bible(s) did not download yet; trying again at the next sync.' : '';
         } catch (e) {
             if (e.status === 401) {
                 let cur = account();
@@ -163,17 +174,38 @@ function cleanHost(h) {
         return new Set(records('bibles/items').map(b => String(b.storedFileName || (b.id + '.json'))));
     }
 
+    // Lyrics and titles: words in capitals are lowered first; every line then starts with a
+    // capital, a lone "i" is "I", and the names of God keep their capital.
+    const NAMES = ['god', 'jesus', 'christ', 'lord', 'holy spirit', 'father', 'saviour', 'savior', 'king of kings', 'lamb of god',
+        'emmanuel', 'immanuel', 'jehovah', 'yahweh', 'hallelujah', 'alleluia', 'hosanna', 'zion', 'calvary', 'israel', 'abba',
+        'mungu', 'yesu', 'bwana', 'roho mtakatifu', 'baba', 'yehova', 'masiya', 'kristo', 'mwokozi'];
+    const NAMES_RE = new RegExp('\\b(' + NAMES.join('|') + ')\\b', 'gi');
+    function tidyLine(line) {
+        let t = String(line || '').trim();
+        if (!t) return t;
+        // shouted words (two or more capitals) are lowered, then names get their capital back
+        // (any alphabet: Kikuyu Ĩ / Ũ too; ' and ’ count as part of a word)
+        const WORD = /[\p{L}'’]+/gu;
+        let shouted = w => { let l = w.replace(/[^\p{L}]/gu, '').slice(1); return l.length > 0 && l === l.toUpperCase() && l !== l.toLowerCase(); };   // "JESUS" or a slipped "jESUS"
+        if ((t.match(WORD) || []).some(shouted)) {
+            t = t.replace(WORD, w => shouted(w) ? w.toLowerCase() : w).replace(NAMES_RE, w => w.replace(/(^|\s)\S/g, c => c.toUpperCase()));
+        }
+        t = t.replace(/(^|[\s(“"'‘])i(?=$|[\s,.!?;:'’)])/g, '$1I');
+        return t.replace(/^([^\p{L}]*)(\p{Ll})/u, (m, pre, c) => pre + c.toUpperCase());
+    }
+    const tidyText = text => String(text || '').split(/\r?\n/).map(tidyLine).join('\n');
+
     // Turn the raw library into the files the desk reads.
     function rebuild() {
         let songs = records('songs').map(s => ({
             id: String(s.id),
-            title: String(s.title || '').trim() || 'Untitled',
+            title: tidyLine(s.title) || 'Untitled',
             artist: String(s.artist || ''),
             ccli: String(s.ccli || ''),
             slides: (Array.isArray(s.slides) ? s.slides : []).map(x => ({
                 group: String(x.group || 'verse'),
                 number: typeof x.number === 'number' ? x.number : null,
-                text: String(x.text || '')
+                text: tidyText(x.text)
             })).filter(x => x.text.trim())
         })).sort((x, y) => x.title.localeCompare(y.title));
         writeJson(dir('songs.json'), songs);

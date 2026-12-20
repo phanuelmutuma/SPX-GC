@@ -1,7 +1,7 @@
-// Songs desk: the SONGS tab next to SCRIPTURE. Songs, the set list and favourites come from
+// Songs desk: the SONGS tab next to SCRIPTURE. Songs come from
 // the church library (Church Presenter's online library), copied to this PC by the server
 // (utils/cloud_library.js), so it works without internet once synced.
-// Pick a song (set list or search); its slides are listed as two-line screens. A click,
+// Pick a song (search by title or words); its slides are listed as two-line screens. A click,
 // Enter or ON AIR puts a screen on air through the rundown's SONG item; ↓ ↑ (or → ←) move to
 // the next / previous screen (on air too, if it is on air); Esc takes it off.
 import { esc } from './bible-core.js';
@@ -10,7 +10,6 @@ const LINES_PER_SCREEN = 2;
 const KEYS_HELP = 'Enter: on air · ↓ ↑ (or → ←): next / previous lines · Esc: off air';
 const GROUPS = { verse: 'Verse', preChorus: 'Pre-Chorus', chorus: 'Chorus', bridge: 'Bridge', tag: 'Tag', intro: 'Intro', outro: 'Outro', ending: 'Ending', other: 'Slide' };
 const SHORT = { verse: 'V', preChorus: 'PC', chorus: 'C', bridge: 'B', tag: 'T', intro: 'I', outro: 'O', ending: 'E', other: 'S' };
-const SETLIST_OPEN_KEY = 'spxSetListOpen';
 
 const fold = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
 
@@ -43,7 +42,25 @@ export function SongsDesk(root) {
     const onAir = () => { let r = row(); return !!r && r.getAttribute('data-spx-onair') === 'true'; };
     const isLive = () => onAir() && !!live && live.key === screenKey(page);
 
+    // f18 = the song's look (white bar, dark bar, band, lyrics only). Rows made before the
+    // look existed get a hidden field for it, so saving, PLAY and UPDATE all send it.
+    const LOOK_KEY = 'spxSongLook';
+    const currentLook = () => localStorage.getItem(LOOK_KEY) || 'auto';
+    function lookField(r) {
+        let f = r.querySelector('[data-update="f18"]');
+        if (!f) {
+            f = document.createElement('input');
+            f.type = 'hidden';
+            f.setAttribute('data-update', 'f18');
+            f.setAttribute('data-role', 'userEditable');
+            f.value = currentLook();
+            r.querySelector('form').appendChild(f);
+        }
+        return f;
+    }
+
     function writeRow(r, item) {
+        lookField(r);
         Object.keys(item).forEach(k => { let f = r.querySelector('[data-update="' + k + '"]'); if (f) f.value = item[k]; });
         let form = r.querySelector('form');
         let DataFields = Array.from(form.elements).filter(i => i.getAttribute('data-role') === 'userEditable')
@@ -54,7 +71,7 @@ export function SongsDesk(root) {
         }).catch(e => toast('Could not save the Song item: ' + e, 'error'));
         return saving;
     }
-    const itemOf = i => ({ f0: song.title, f1: screens[i].lines.join('\n') });
+    const itemOf = i => ({ f0: song.title, f1: screens[i].lines.join('\n'), f18: currentLook() });
 
     // ---------- actions ----------
     async function go() {
@@ -185,7 +202,7 @@ export function SongsDesk(root) {
             } else {
                 q('#sgState').textContent = onAir() ? 'ON AIR' : '';
                 if (onAir()) card.classList.add('onair');
-                list.innerHTML = songs.length ? '<div class="sd-empty">Pick a song from the set list below, or search above.</div>'
+                list.innerHTML = songs.length ? '<div class="sd-empty">Search for a song above: a title or a few words of it.</div>'
                     : '<div class="sd-empty">No songs yet. They appear once the church library has synced.</div>';
             }
             q('#sgRef').textContent = '';
@@ -202,7 +219,6 @@ export function SongsDesk(root) {
         q('#sgNext').disabled = !multi || page >= screens.length - 1;
         q('#sgGo').disabled = !r || !screens.length || isLive();
         q('#sgOff').disabled = !onAir();
-        renderSetList();
     }
 
     function renderScreens(live_) {
@@ -232,17 +248,6 @@ export function SongsDesk(root) {
             else if (top < list.scrollTop + 24) list.scrollTop = top - 30;
             else if (bottom > list.scrollTop + list.clientHeight) list.scrollTop = bottom - list.clientHeight + 8;
         }
-    }
-
-    function renderSetList() {
-        let ids = (lists.setList || []).filter(id => byId[id]);
-        let open = localStorage.getItem(SETLIST_OPEN_KEY) !== '0';
-        q('#sgSetToggle').textContent = (open ? '▾' : '▸') + ' SET LIST' + (ids.length ? ' (' + ids.length + ')' : '');
-        let box = q('#sgSetList');
-        box.style.display = open ? '' : 'none';
-        box.innerHTML = ids.map(id => `<div class="sd-item${song && song.id === id ? ' on' : ''}" data-id="${esc(id)}" title="Show this song's lyrics">${esc(byId[id].title)}</div>`).join('')
-            || '<div class="sd-empty">The set list from the presenter appears here.</div>';
-        box.querySelectorAll('.sd-item').forEach(d => { d.onclick = () => { pick(d.dataset.id); root.focus(); }; });
     }
 
     function renderStatus() {
@@ -320,14 +325,10 @@ export function SongsDesk(root) {
               <button id="sgGo" class="btn bg_green" title="Put on air (Enter)">ON AIR</button>
               <button id="sgOff" class="btn bg_red" title="Take off air (Esc)">OFF</button>
             </div>
-            <div class="sd-list-head">
-              <b id="sgSetToggle" class="sd-toggle" title="Show / hide the set list">▾ SET LIST</b>
-            </div>
-            <div id="sgSetList" class="sd-list"></div>
           </div>
           <div id="sgSignIn" class="sg-signin">
             <div class="sg-signin-title">Sign in to the church library</div>
-            <div class="sg-signin-help">Songs, the set list and Bibles come from the church presenter's online library. Use the email you sign in to the presenter with.</div>
+            <div class="sg-signin-help">Songs and Bibles come from the church presenter's online library. Use the email you sign in to the presenter with.</div>
             <div id="sgEmailRow">
               <input id="sgHost" type="text" autocomplete="off" spellcheck="false" placeholder="Library address (https://…workers.dev)" />
               <input id="sgEmail" type="text" autocomplete="off" spellcheck="false" placeholder="Your email" />
@@ -343,6 +344,13 @@ export function SongsDesk(root) {
           <div class="sg-foot">
             <span id="sgStatus"></span>
             <span class="sg-foot-btns">
+              <select id="sgLook" title="How the lyrics look on screen">
+                <option value="auto">Look: Auto</option>
+                <option value="white">Look: White bar</option>
+                <option value="dark">Look: Dark bar</option>
+                <option value="band">Look: Full-width band</option>
+                <option value="plain">Look: Lyrics only</option>
+              </select>
               <button id="sgSync" class="btn bg_grey15" title="Get the latest songs now">⟳</button>
               <button id="sgAccount" class="btn bg_grey15">SIGN IN</button>
             </span>
@@ -357,13 +365,23 @@ export function SongsDesk(root) {
         q('#sgCard').onclick = e => { if (e.target === q('#sgCard') && song && !isLive()) go(); };
         q('#sgInput').addEventListener('input', refreshSuggest);
         q('#sgInput').addEventListener('blur', () => setTimeout(closeSuggest, 150));
-        q('#sgSetToggle').onclick = () => {
-            localStorage.setItem(SETLIST_OPEN_KEY, localStorage.getItem(SETLIST_OPEN_KEY) === '0' ? '1' : '0');
-            renderSetList();
-        };
         q('#sgSend').onclick = sendCode;
         q('#sgVerify').onclick = verifyCode;
         q('#sgBack').onclick = () => { signStep = 'email'; q('#sgMsg').textContent = ''; render(); };
+        // the look: kept on this PC; changes the graphic straight away when it is on air
+        let r0 = row();
+        let saved = r0 && r0.querySelector('[data-update="f18"]');
+        if (saved && saved.value && !localStorage.getItem(LOOK_KEY)) localStorage.setItem(LOOK_KEY, saved.value);
+        q('#sgLook').value = currentLook();
+        q('#sgLook').onchange = () => {
+            localStorage.setItem(LOOK_KEY, q('#sgLook').value);
+            let r = row();
+            if (r) {
+                writeRow(r, { f18: currentLook() });
+                if (onAir()) updateItem(r);
+            }
+            root.focus();
+        };
         q('#sgSync').onclick = async () => {
             q('#sgSync').disabled = true;
             status.syncing = true; renderStatus();
@@ -393,6 +411,7 @@ export function SongsDesk(root) {
     // Keys while the SONGS tab is shown (the desk passes them on)
     S.onKey = (e) => {
         let t = e.target;
+        if (t.tagName === 'SELECT') return;      // the Look list uses its own keys
         let inInput = t.id === 'sgInput';
         if (t.tagName === 'INPUT' && !inInput) {
             if (e.key === 'Enter') { e.preventDefault(); t.id === 'sgCode' ? verifyCode() : sendCode(); }

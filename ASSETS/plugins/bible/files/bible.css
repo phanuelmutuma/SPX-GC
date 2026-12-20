@@ -359,3 +359,4 @@
 
 /* the songs list leaves room for the set list and the status line under it */
 #scriptureDesk #sgCard { height: clamp(160px, calc(100vh - 400px), 600px); }
+#scriptureDesk .sg-foot #sgLook { height: 24px; font-size: 11px; background: #2b3440; color: #dfe5ec; border: 1px solid #44505f; border-radius: 3px; max-width: 150px; }
