@@ -1,0 +1,178 @@
+/* Bible panel (SPX controller plugin) */
+#biblePanel {
+    position: fixed;
+    inset: 0;
+    z-index: 9000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.55);
+    font-family: inherit;
+}
+
+#biblePanel .bp-box {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 92vw;
+    height: 88vh;
+    background: #262b33;
+    color: #e8ecf1;
+    border: 1px solid #3c4450;
+    border-radius: 8px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+    overflow: hidden;
+}
+
+#biblePanel .btn { width: auto; padding: 0 14px; height: 32px; white-space: nowrap; }
+
+#biblePanel .bp-head,
+#biblePanel .bp-foot {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding: 10px 12px;
+    background: #1d2128;
+}
+
+#biblePanel .bp-head b { letter-spacing: 0.1em; margin-right: 4px; }
+
+#biblePanel select,
+#biblePanel input[type="text"] {
+    height: 32px;
+    padding: 0 8px;
+    border-radius: 4px;
+    border: 1px solid #4a5462;
+    background: #11151a;
+    color: #fff;
+    font-size: 14px;
+}
+
+#biblePanel #bpVersion { max-width: 300px; }
+#biblePanel #bpSearch { flex: 1; min-width: 200px; }
+
+#biblePanel .bp-main { flex: 1; display: flex; min-height: 0; }
+
+#biblePanel .bp-left {
+    width: 300px;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid #3c4450;
+    min-height: 0;
+}
+
+#biblePanel .bp-books { flex: 1; overflow-y: auto; padding: 6px; min-height: 0; }
+
+#biblePanel .bp-book {
+    padding: 4px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 13px;
+}
+
+#biblePanel .bp-book:hover, #biblePanel .bp-ch:hover { background: #343b46; }
+#biblePanel .bp-book.on, #biblePanel .bp-ch.on { background: #2f6fd1; color: #fff; }
+#biblePanel .bp-sep { height: 1px; margin: 6px 4px; background: #4a5462; }
+
+#biblePanel .bp-chapters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+    padding: 6px;
+    max-height: 34%;
+    overflow-y: auto;
+    border-top: 1px solid #3c4450;
+}
+
+#biblePanel .bp-ch {
+    width: 34px;
+    padding: 4px 0;
+    text-align: center;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    background: #2d333c;
+}
+
+#biblePanel .bp-right { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+#biblePanel .bp-title { padding: 10px 16px 6px; font-size: 18px; font-weight: 700; }
+
+#biblePanel .bp-verses {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0 16px 16px;
+    white-space: normal;
+}
+
+#biblePanel .bp-v {
+    padding: 6px 8px;
+    margin: 2px 0;
+    border-radius: 4px;
+    cursor: pointer;
+    line-height: 1.45;
+    font-size: 15px;
+    white-space: normal;
+    user-select: none;
+}
+
+#biblePanel .bp-v:hover { background: #313844; }
+#biblePanel .bp-v.on { background: #24518f; }
+#biblePanel .bp-v sup { color: #8fb6ff; font-weight: 700; margin-right: 6px; font-size: 11px; }
+#biblePanel .bp-hit sup { font-size: 12px; }
+
+#biblePanel .bp-summary { flex: 1; font-size: 13px; white-space: normal; }
+#biblePanel .bp-warn { color: #ffcf6e; }
+#biblePanel .bp-note { padding: 20px; color: #9aa6b5; }
+
+#biblePanel .bp-license {
+    padding: 4px 12px 8px;
+    background: #1d2128;
+    font-size: 11px;
+    color: #8a95a3;
+    white-space: normal;
+}
+
+#biblePanel .bp-install {
+    position: absolute;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.55);
+}
+
+#biblePanel .bp-install-card {
+    width: 520px;
+    padding: 18px;
+    background: #2b313a;
+    border: 1px solid #4a5462;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    white-space: normal;
+}
+
+#biblePanel .bp-install-card p { margin: 0; font-size: 13px; color: #c3ccd7; line-height: 1.4; }
+#biblePanel .bp-install-card label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+#biblePanel .bp-msg { min-height: 18px; font-size: 13px; color: #ffcf6e; }
+#biblePanel .bp-install-buttons { display: flex; gap: 8px; }
+
+/* SPX's own form styles squeeze these: reset them inside the panel */
+#biblePanel .bp-install-card label { display: block; width: 100%; height: auto; }
+#biblePanel .bp-install-card label input[type="text"] {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 4px;
+}
+#biblePanel .bp-install-card input[type="file"] { color: #c3ccd7; }
+#biblePanel .bp-head { flex-wrap: wrap; }
+#biblePanel .bp-head .btn { flex: 0 0 auto; }
+@media (max-width: 1100px) {
+    #biblePanel .bp-left { width: 220px; }
+    #biblePanel .bp-box { width: 98vw; height: 94vh; }
+}

@@ -1,0 +1,729 @@
+/* Shared styles for the Pill / News lower thirds (PILL_STRAP.html, SCRIPTURE.html). */
+/* Fonts are bundled so text renders the same on every playout machine. */
+@font-face {
+    font-family: "PILL-MONTSERRAT";
+    src: url("../fonts/Montserrat-Bold.ttf") format("truetype");
+    font-weight: 700 900;
+}
+
+@font-face {
+    font-family: "PILL-ENCODE";
+    src: url("../fonts/EncodeSansSemiExpanded-Black.ttf") format("truetype");
+    font-weight: 700 900;
+}
+
+:root {
+    /* Defaults; each is overridden per rundown item by a color field. */
+    --pill-tab-a: rgba(255, 176, 32, 1);
+    --pill-tab-b: rgba(255, 94, 0, 1);
+    --pill-bar-a: rgba(46, 4, 4, 1);
+    --pill-bar-b: rgba(122, 10, 6, 1);
+    --pill-bar-c: rgba(255, 78, 0, 1);
+    --pill-accent: rgba(255, 196, 140, 1);
+    --pill-outline: rgba(255, 255, 255, 0.92);
+    --pill-text: rgba(255, 255, 255, 1);
+    --pill-font: "PILL-ENCODE", "Arial Black", Arial, sans-serif;
+}
+
+.SPXWindow {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+}
+
+#gfx {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 50vw;
+    max-width: 84vw;
+    opacity: 0;
+    overflow: visible;
+    filter: drop-shadow(0 0.4vw 0.8vw rgba(0, 0, 0, 0.45));
+}
+
+/* Top tab: rounded on top, sits on the bar's upper edge. */
+#tab {
+    position: relative;
+    z-index: 1;
+    margin-left: 9%;
+    margin-bottom: -0.15vw;
+    padding: 0.75vw 3.8vw 0.65vw;
+    border-radius: 2vw 2vw 0 0;
+    background: linear-gradient(90deg, var(--pill-tab-a) 0%, var(--pill-tab-b) 100%);
+    transform-origin: 50% 100%;
+    overflow: hidden;
+}
+
+#tab::before {
+    /* soft top highlight */
+    content: "";
+    position: absolute;
+    inset: 0 0 55% 0;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0));
+    pointer-events: none;
+}
+
+#text1 {
+    position: relative;
+    display: block;
+    font-family: var(--pill-font);
+    font-weight: 900;
+    font-size: 1.6vw;
+    line-height: 1.1;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    color: var(--pill-text);
+    text-shadow: 0 0.06vw 0.12vw rgba(0, 0, 0, 0.35);
+}
+
+/* Main bar */
+#bar {
+    position: relative;
+    z-index: 2;
+    align-self: stretch;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 6.2vw;
+    padding: 0.6vw 3vw 0.7vw 3vw;
+    border: 0.17vw solid var(--pill-outline);
+    border-radius: 0.9vw 2.6vw 2.6vw 2.6vw;
+    background: linear-gradient(100deg,
+            var(--pill-bar-a) 0%,
+            var(--pill-bar-b) 42%,
+            var(--pill-bar-c) 78%,
+            var(--pill-accent) 100%);
+    overflow: hidden;
+    transform-origin: 0 50%;
+}
+
+/* Soft diagonal glow (no hard edge). */
+#bar .slash {
+    position: absolute;
+    top: -30%;
+    bottom: -30%;
+    left: 62%;
+    width: 26%;
+    pointer-events: none;
+    background: linear-gradient(100deg,
+            rgba(255, 255, 255, 0) 0%,
+            rgba(255, 255, 255, 0.10) 35%,
+            rgba(255, 255, 255, 0.22) 50%,
+            rgba(255, 255, 255, 0.10) 65%,
+            rgba(255, 255, 255, 0) 100%);
+    filter: blur(0.6vw);
+    transform: skewX(-18deg);
+    mix-blend-mode: screen;
+    opacity: 0.85;
+}
+
+/* Moving shine used by the IN animation and the optional loop. */
+#bar .shine {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 22%;
+    pointer-events: none;
+    background: linear-gradient(100deg,
+            rgba(255, 255, 255, 0) 0%,
+            rgba(255, 255, 255, 0.38) 50%,
+            rgba(255, 255, 255, 0) 100%);
+    mix-blend-mode: screen;
+    transform: translateX(-120%) skewX(-20deg);
+}
+
+/* Logo badge: white disc at the bar's left end. */
+#gfx.has-logo {
+    padding-left: 5vw;
+}
+
+#gfx.has-logo #bar {
+    padding-left: 5.4vw;
+}
+
+#logo {
+    display: none;
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    z-index: 5;
+    width: 8.6vw;
+    height: 8.6vw;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 40%, #ffffff 0%, #ffffff 62%, #eef0f4 100%);
+    border: 0.22vw solid var(--pill-outline);
+    box-shadow: 0 0.25vw 0.6vw rgba(0, 0, 0, 0.35);
+    overflow: hidden;
+}
+
+#gfx.has-logo #logo {
+    display: block;
+}
+
+#logo img {
+    display: block;
+    width: 84%;
+    height: 84%;
+    margin: 8%;
+    object-fit: contain;
+}
+
+/* Christmas: gentle falling snow inside the bar. */
+#bar .snow {
+    display: none;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    background-image:
+        radial-gradient(circle, rgba(255, 255, 255, 0.95) 0 0.12vw, transparent 0.16vw),
+        radial-gradient(circle, rgba(255, 255, 255, 0.7) 0 0.08vw, transparent 0.12vw),
+        radial-gradient(circle, rgba(255, 255, 255, 0.5) 0 0.1vw, transparent 0.14vw);
+    background-size: 5.2vw 5.2vw, 3.4vw 3.4vw, 7vw 7vw;
+    background-position: 0 0, 1.6vw 1.1vw, 3vw 2.4vw;
+    animation: pill-snow 9s linear infinite;
+    opacity: 0.8;
+}
+
+#gfx.xmas #bar .snow {
+    display: block;
+}
+
+/* Christmas tree standing on the right end of the bar. */
+#tree {
+    display: none;
+    position: absolute;
+    right: 1.4vw;
+    bottom: 3.2vw;
+    z-index: 6;
+    width: 7.4vw;
+    height: 9vw;
+    overflow: visible;
+    transform-origin: 50% 100%;
+}
+
+#gfx.xmas-tree #tree {
+    display: block;
+}
+
+#gfx.xmas-tree #bar {
+    padding-right: 9.4vw;
+}
+
+#tree svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    filter: drop-shadow(0 0.2vw 0.3vw rgba(0, 0, 0, 0.4));
+}
+
+#tree .light {
+    animation: pill-twinkle 1.6s ease-in-out infinite;
+}
+
+#tree .light:nth-of-type(2n) { animation-delay: 0.4s; }
+#tree .light:nth-of-type(3n) { animation-delay: 0.8s; }
+#tree .light:nth-of-type(5n) { animation-delay: 1.2s; }
+
+#tree .star {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+    animation: pill-star 2.4s ease-in-out infinite;
+}
+
+@keyframes pill-twinkle {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.25; }
+}
+
+@keyframes pill-star {
+    0%, 100% { transform: scale(1) rotate(0deg); filter: drop-shadow(0 0 0.15vw rgba(255, 220, 90, 0.9)); }
+    50% { transform: scale(1.15) rotate(8deg); filter: drop-shadow(0 0 0.5vw rgba(255, 230, 120, 1)); }
+}
+
+/* ===== Broadcast news styles ===== */
+/* shared: slanted (parallelogram) bar and kicker tab, square type */
+#gfx.news #bar {
+    border: none;
+    border-radius: 0;
+    min-height: 5.4vw;
+    clip-path: polygon(1.9vw 0, 100% 0, calc(100% - 1.9vw) 100%, 0 100%);
+    padding-left: 4vw;
+    padding-right: 4vw;
+}
+
+#gfx.news #bar .slash { display: none; }
+
+#gfx.news #tab {
+    border-radius: 0;
+    margin-left: 7%;
+    margin-bottom: 0.3vw;
+    padding: 0.45vw 3vw 0.4vw;
+    clip-path: polygon(0.9vw 0, 100% 0, calc(100% - 0.9vw) 100%, 0 100%);
+}
+
+#gfx.news #tab::before { display: none; }
+
+#gfx.news #text2 { font-size: 2.6vw; letter-spacing: 0.01em; }
+#gfx.news #text1 { font-size: 1.35vw; letter-spacing: 0.04em; }
+
+/* decoration layers sit exactly over the bar (positioned from JS) */
+.newsdeco {
+    display: none;
+    position: absolute;
+    pointer-events: none;
+    overflow: visible;
+}
+
+#newsBack { z-index: 1; }
+#newsFront { z-index: 3; }
+
+#gfx.news .newsdeco { display: block; }
+
+.newsdeco i {
+    position: absolute;
+    display: none;
+    transform: skewX(-19deg);
+}
+
+/* --- Glossy bar (blue "Business News" / "Morning TV Show") --- */
+#gfx.news-glossy #bar {
+    background:
+        repeating-linear-gradient(100deg, rgba(255, 255, 255, 0.08) 0 0.25vw, transparent 0.25vw 0.9vw) right / 32% 100% no-repeat,
+        linear-gradient(180deg,
+            var(--pill-bar-c) 0%,
+            var(--pill-bar-b) 46%,
+            var(--pill-bar-a) 54%,
+            var(--pill-bar-b) 100%);
+}
+
+#gfx.news-glossy #bar::after {
+    inset: 0 0 52% 0;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.05));
+}
+
+#gfx.news-glossy .g-left,
+#gfx.news-glossy .g-right {
+    display: block;
+    top: 12%;
+    bottom: 12%;
+    width: 2.4vw;
+    background: linear-gradient(180deg, var(--pill-accent), var(--pill-bar-c));
+    opacity: 0.9;
+}
+
+#gfx.news-glossy .g-left { left: -1.6vw; }
+#gfx.news-glossy .g-right { right: -1.6vw; }
+
+#gfx.news-glossy .g-line {
+    display: block;
+    left: 3%;
+    right: 3%;
+    bottom: -0.55vw;
+    height: 0.22vw;
+    background: linear-gradient(90deg, transparent, var(--pill-accent) 20%, var(--pill-accent) 80%, transparent);
+    transform: none;
+}
+
+/* --- White plate (white bar, orange + yellow slabs, underline) --- */
+#gfx.news-white #bar {
+    background: linear-gradient(180deg, #ffffff 0%, #f1f1f1 70%, #e2e2e2 100%);
+}
+
+#gfx.news-white #bar::after { display: none; }
+
+#gfx.news-white #text2 {
+    color: var(--pill-bar-a);
+    text-shadow: none;
+}
+
+#gfx.news-white .w-a,
+#gfx.news-white .w-b {
+    display: block;
+    top: 0;
+    bottom: 0;
+    width: 2.2vw;
+}
+
+#gfx.news-white .w-a { left: -1.2vw; background: var(--pill-bar-c); }
+#gfx.news-white .w-b { left: 0.8vw; background: var(--pill-tab-a); }
+
+#gfx.news-white .w-line {
+    display: block;
+    left: 2%;
+    width: 74%;
+    bottom: -0.6vw;
+    height: 0.25vw;
+    background: var(--pill-bar-c);
+}
+
+#gfx.news-white .w-line2 {
+    display: block;
+    left: 2%;
+    width: 40%;
+    bottom: -1vw;
+    height: 0.12vw;
+    background: var(--pill-tab-a);
+}
+
+/* --- Layered slabs (coloured plate with offset blocks behind) --- */
+#gfx.news-slabs #bar {
+    background: linear-gradient(180deg, var(--pill-tab-a) 0%, var(--pill-tab-a) 70%, var(--pill-tab-b) 100%);
+}
+
+#gfx.news-slabs #bar::after { display: none; }
+
+#gfx.news-slabs #text2 {
+    color: var(--pill-bar-b);
+    text-shadow: none;
+}
+
+#gfx.news-slabs .l-orange {
+    display: block;
+    left: -3vw;
+    top: -0.9vw;
+    width: 26%;
+    height: 78%;
+    background: var(--pill-bar-c);
+}
+
+#gfx.news-slabs .l-white {
+    display: block;
+    left: -1.4vw;
+    top: -0.35vw;
+    width: 12%;
+    height: 100%;
+    background: #ffffff;
+}
+
+#gfx.news-slabs .l-dark {
+    display: block;
+    left: -2.4vw;
+    bottom: -0.9vw;
+    width: 22%;
+    height: 42%;
+    background: var(--pill-bar-a);
+}
+
+#gfx.news-slabs .l-top {
+    display: block;
+    right: 2vw;
+    top: -0.45vw;
+    width: 46%;
+    height: 0.45vw;
+    background: var(--pill-bar-a);
+}
+
+#gfx.news-slabs .l-stripe {
+    display: block;
+    right: -1.4vw;
+    bottom: -0.5vw;
+    width: 30%;
+    height: 0.55vw;
+    background: var(--pill-bar-c);
+}
+
+/* --- Sweep bar (head block + growing bar + white strip underneath) --- */
+#gfx.sweep { padding-left: 2.4vw; }
+#gfx.sweep .newsdeco { display: block; }
+
+#gfx.sweep #bar {
+    border: none;
+    border-radius: 0;
+    min-height: 5.2vw;
+    padding: 0.5vw 4vw 0.6vw 8vw;
+    justify-content: flex-start;
+    clip-path: polygon(0 0, 100% 0, calc(100% - 1.5vw) 100%, 0 100%);
+    background:
+        radial-gradient(ellipse 30% 140% at 42% 50%, rgba(0, 0, 0, 0.32), rgba(0, 0, 0, 0)),
+        linear-gradient(90deg, var(--pill-bar-b) 0%, var(--pill-bar-b) 35%, var(--pill-bar-c) 100%);
+}
+
+#gfx.sweep #bar .slash { display: none; }
+
+/* glassy highlight near the end of the bar */
+#gfx.sweep #bar::after {
+    content: "";
+    display: block;
+    position: absolute;
+    top: 0.45vw;
+    bottom: 0.45vw;
+    right: 2.6vw;
+    left: auto;
+    width: 20%;
+    border: none;
+    border-radius: 0;
+    background: linear-gradient(105deg, rgba(255, 255, 255, 0) 0%, rgba(170, 235, 255, 0.18) 55%, rgba(190, 245, 255, 0.6) 100%);
+    clip-path: polygon(1.3vw 0, 100% 0, calc(100% - 1.3vw) 100%, 0 100%);
+    pointer-events: none;
+}
+
+#gfx.sweep #text2 { text-align: left; }
+
+/* the kicker becomes the white strip under the bar */
+#gfx.sweep #tab {
+    order: 2;
+    align-self: stretch;
+    margin: 0 4.2vw 0 -1.8vw;
+    padding: 0.35vw 3vw 0.35vw 10vw;
+    border-radius: 0;
+    background: linear-gradient(180deg, #ffffff 0%, #f4f5fb 55%, #dfe3f3 100%);
+    clip-path: polygon(0.7vw 0, 100% 0, calc(100% - 0.7vw) 100%, 0 100%);
+    transform-origin: 0 50%;
+}
+
+#gfx.sweep #tab::before { display: none; }
+
+#gfx.sweep #text1 {
+    color: var(--pill-bar-a);
+    text-shadow: none;
+    font-size: 1.3vw;
+    letter-spacing: 0.05em;
+}
+
+#gfx.sweep .s-head {
+    display: block;
+    left: -0.6vw;
+    top: -0.8vw;
+    bottom: 0;
+    width: 6.4vw;
+    transform: skewX(-14deg);
+    transform-origin: 50% 100%;
+    background: linear-gradient(165deg, var(--pill-bar-a) 0%, var(--pill-bar-b) 50%, var(--pill-bar-c) 100%);
+    border-left: 0.32vw solid #ffffff;
+    box-shadow: -0.3vw 0 0 var(--pill-bar-a), 0.3vw 0 0.8vw rgba(0, 0, 0, 0.35);
+}
+
+#gfx.sweep .s-glint {
+    display: block;
+    left: 6.6vw;
+    top: 0;
+    width: 7vw;
+    height: 38%;
+    background: linear-gradient(90deg, rgba(150, 225, 255, 0.55), rgba(150, 225, 255, 0));
+    transform: skewX(-14deg);
+}
+
+#gfx.sweep .s-accent {
+    display: block;
+    right: -0.3vw;
+    bottom: -0.25vw;
+    width: 2.2vw;
+    height: 1.7vw;
+    transform: skewX(-14deg);
+    background: linear-gradient(135deg, var(--pill-accent) 0%, var(--pill-bar-c) 100%);
+    opacity: 0.95;
+}
+
+/* News stinger (built like SPX's bumper): motion-blurred translucent panels,
+   an expanding hoop, an anamorphic lens flare and dash accents, with the strap
+   revealed behind the wipe. */
+#stinger {
+    position: absolute;
+    z-index: 30;
+    pointer-events: none;
+    overflow: hidden;
+    display: none;
+    /* feathered edges so the wipe never shows a hard box */
+    -webkit-mask-image:
+        linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%),
+        linear-gradient(180deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image:
+        linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%),
+        linear-gradient(180deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+    mask-composite: intersect;
+}
+
+#stinger .panel {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    transform: translateX(-200%) skewX(-22deg);
+    filter: url(#pillMotionBlur);
+}
+
+#stinger .p1 { width: 34%; background: var(--pill-bar-c); opacity: 0.92; }
+#stinger .p2 { width: 22%; background: var(--pill-tab-a); opacity: 0.8; }
+#stinger .p3 { width: 46%; background: var(--pill-bar-b); opacity: 0.55; }
+#stinger .p4 { width: 10%; background: var(--pill-accent); opacity: 0.85; }
+#stinger .p5 {
+    width: 2.5%;
+    background: #ffffff;
+    box-shadow: 0 0 1.4vw 0.5vw rgba(255, 255, 255, 0.85);
+}
+
+#stinger .hoop,
+#stinger .ring {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 16vw;
+    height: 16vw;
+    margin: -8vw 0 0 -8vw;
+    opacity: 0;
+}
+
+#stinger .ring {
+    border-radius: 50%;
+    border: 0.5vw solid var(--pill-accent);
+    box-sizing: border-box;
+}
+
+#stinger .flare {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 34vw;
+    height: 34vw;
+    margin: -17vw 0 0 -17vw;
+    mix-blend-mode: screen;
+    opacity: 0;
+}
+
+#stinger .dashes {
+    position: absolute;
+    display: flex;
+    gap: 0.45vw;
+    opacity: 0;
+}
+
+#stinger .dashes i {
+    display: block;
+    width: 0.55vw;
+    height: 0.55vw;
+    background: #ffffff;
+}
+
+/* Christmas dressing: garland under the bar, bow on the logo. */
+#garland {
+    display: none;
+    position: absolute;
+    z-index: 4;
+    pointer-events: none;
+    overflow: visible;
+}
+
+#gfx.xmas #garland {
+    display: block;
+}
+
+/* leave room below the bar for the hanging garland */
+#gfx.xmas {
+    margin-bottom: 3.4vw;
+}
+
+#gfx.xmas.sweep {
+    margin-bottom: 4.6vw;
+}
+
+#garland svg {
+    display: block;
+    overflow: visible;
+    filter: drop-shadow(0 0.15vw 0.2vw rgba(0, 0, 0, 0.45));
+}
+
+#garland .bulb {
+    animation: pill-twinkle 1.4s ease-in-out infinite;
+}
+
+#garland .bulb.d1 { animation-delay: 0.35s; }
+#garland .bulb.d2 { animation-delay: 0.7s; }
+#garland .bulb.d3 { animation-delay: 1.05s; }
+
+#garland .bauble {
+    transform-box: view-box;
+    animation: pill-swing 3.2s ease-in-out infinite;
+}
+
+@keyframes pill-swing {
+    0%, 100% { transform: rotate(-7deg); }
+    50% { transform: rotate(7deg); }
+}
+
+#bow {
+    display: none;
+    position: absolute;
+    left: 2.5vw;
+    bottom: 7.5vw;
+    z-index: 7;
+    width: 3.6vw;
+    height: 2.6vw;
+    overflow: visible;
+    transform-origin: 50% 80%;
+}
+
+#gfx.xmas.has-logo #bow {
+    display: block;
+}
+
+#bow svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    filter: drop-shadow(0 0.12vw 0.2vw rgba(0, 0, 0, 0.45));
+}
+
+@keyframes pill-snow {
+    from { background-position: 0 0, 1.6vw 1.1vw, 3vw 2.4vw; }
+    to   { background-position: 1.2vw 10.4vw, 2.6vw 7.9vw, 2vw 16.4vw; }
+}
+
+#bar::after {
+    /* glossy top edge */
+    content: "";
+    position: absolute;
+    inset: 0 0 60% 0;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0));
+    pointer-events: none;
+}
+
+#text2 {
+    position: relative;
+    z-index: 2;
+    display: block;
+    font-family: var(--pill-font);
+    font-weight: 900;
+    font-size: 2.75vw;
+    line-height: 1.1;
+    letter-spacing: -0.005em;
+    text-transform: uppercase;
+    text-align: center;
+    color: var(--pill-text);
+    text-shadow: 0 0.08vw 0.18vw rgba(0, 0, 0, 0.45);
+}
+
+/* ===== Scripture layout: reference in the tab, verse wrapped in the bar ===== */
+#gfx.scripture {
+    width: 66vw;
+    max-width: 66vw;
+}
+
+#gfx.scripture #bar {
+    min-height: 7vw;
+    padding-top: 1.1vw;
+    padding-bottom: 1.2vw;
+}
+
+#gfx.scripture #text2 {
+    white-space: normal;
+    font-family: "PILL-MONTSERRAT", var(--pill-font);
+    font-weight: 700;
+    font-size: 2.05vw;
+    line-height: 1.32;
+    letter-spacing: 0;
+    text-transform: none;
+    text-align: center;
+    max-width: 100%;
+}
+
+#gfx.scripture #text2::before { content: "\201C"; }
+#gfx.scripture #text2::after { content: "\201D"; }
+
+#gfx.scripture.sweep #text2 { text-align: left; }
+
+#gfx.scripture #text1 { letter-spacing: 0.06em; }

@@ -100,3 +100,6 @@ ASSETS/**
 # Church Windows PC scripts and guide
 !windows/*.bat
 !windows/README.md
+
+# Bibles installed from your own (licensed) XML: this PC only, never committed
+ASSETS/plugins/bible/installed/

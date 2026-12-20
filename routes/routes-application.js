@@ -1842,6 +1842,87 @@ router.post('/gc/saveConfigChanges', spxAuth.CheckLogin, async (req, res) => {
 }); // saveConfigChanges ended
 
 
+// ---- Bible panel (ASSETS/plugins/bible) ------------------------------------------
+// Built-in Bibles live in ASSETS/plugins/bible/data (committed). Bibles a user installs
+// from their own XML live in ASSETS/plugins/bible/installed (git-ignored, this PC only).
+const bibleBodyParser = require('body-parser').text({ type: 'text/plain', limit: '80mb' });
+function bibleDir(sub) { return path.join(spx.getStartUpFolder(), 'ASSETS', 'plugins', 'bible', sub || ''); }
+function readJsonFileSafe(file, fallback) {
+	try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { return fallback; }
+}
+
+router.get('/bibleapi/list', spxAuth.CheckLogin, (req, res) => {
+	let builtin = readJsonFileSafe(bibleDir('data/builtin.json'), []).map(b => Object.assign({ builtin: true }, b));
+	let installed = readJsonFileSafe(bibleDir('installed/index.json'), []).map(b => Object.assign({ builtin: false }, b));
+	res.json(builtin.concat(installed));
+});
+
+router.post('/bibleapi/install', spxAuth.CheckLogin, bibleBodyParser, (req, res) => {
+	try {
+		let bible = JSON.parse(req.body || '{}');
+		if (!Array.isArray(bible.books) || bible.books.length < 1 || bible.books.length > 90) throw 'No books found.';
+		bible.books.forEach(b => { if (!b.n || !Array.isArray(b.c)) throw 'Book data is not valid.'; });
+		let abbr = String(bible.abbr || bible.name || 'Bible').trim().slice(0, 24);
+		let id = 'my-' + abbr.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+		let entry = { id: id, name: String(bible.name || abbr).slice(0, 120), abbr: abbr, lang: bible.lang || '', license: 'Installed from your own file on this PC (not shared).', file: 'installed/' + id + '.json' };
+		fs.mkdirSync(bibleDir('installed'), { recursive: true });
+		fs.writeFileSync(bibleDir(entry.file), JSON.stringify({ id: id, name: entry.name, abbr: abbr, lang: entry.lang, license: entry.license, books: bible.books }));
+		let index = readJsonFileSafe(bibleDir('installed/index.json'), []).filter(b => b.id !== id);
+		index.push(entry);
+		fs.writeFileSync(bibleDir('installed/index.json'), JSON.stringify(index, null, 1));
+		logger.info('Bible installed: ' + entry.name + ' (' + id + ')');
+		res.json(entry);
+	} catch (error) {
+		res.status(400).send('Could not install this Bible: ' + error);
+	}
+});
+
+router.post('/bibleapi/remove', spxAuth.CheckLogin, bibleBodyParser, (req, res) => {
+	try {
+		let id = String(JSON.parse(req.body || '{}').id || '');
+		if (!/^my-[a-z0-9-]+$/.test(id)) throw 'Only installed Bibles can be removed.';
+		let index = readJsonFileSafe(bibleDir('installed/index.json'), []);
+		fs.writeFileSync(bibleDir('installed/index.json'), JSON.stringify(index.filter(b => b.id !== id), null, 1));
+		fs.rmSync(bibleDir('installed/' + id + '.json'), { force: true });
+		res.json({ removed: id });
+	} catch (error) {
+		res.status(400).send('Could not remove: ' + error);
+	}
+});
+
+// Add Scripture items (one per passage chunk) after a given rundown item.
+router.post('/bibleapi/addItems', spxAuth.CheckLogin, bibleBodyParser, async (req, res) => {
+	try {
+		let body = JSON.parse(req.body || '{}');
+		let dataroot = path.resolve(config.general.dataroot);
+		let RundownFile = path.resolve(String(body.datafile || ''));
+		if (!RundownFile.startsWith(dataroot) || !RundownFile.endsWith('.json')) throw 'Unknown rundown.';
+		let profile = readJsonFileSafe(path.join(path.dirname(path.dirname(RundownFile)), 'profile.json'), {});
+		let proto = (profile.templates || []).find(t => /\/SCRIPTURE\.html?$/i.test(String(t.relpath || '').replace(/\\/g, '/')));
+		if (!proto) throw 'This project has no Scripture template. Add SCRIPTURE.html to the project first.';
+		let RundownData = await GetJsonData(RundownFile);
+		RundownData = spx.RemoveFilepathKey(RundownData);
+		let at = RundownData.templates.findIndex(t => t.itemID == body.afterItemID);
+		at = at < 0 ? RundownData.templates.length : at + 1;
+		let stamp = Date.now();
+		let newItems = (body.items || []).slice(0, 50).map((it, i) => {
+			let item = JSON.parse(JSON.stringify(proto));
+			item.onair = 'false';
+			item.itemID = String(stamp + i);
+			item.DataFields.forEach(f => { if (f.field && it[f.field] !== undefined) f.value = String(it[f.field]); });
+			return item;
+		});
+		if (!newItems.length) throw 'Nothing to add.';
+		RundownData.templates.splice(at, 0, ...newItems);
+		global.rundownData = RundownData;
+		await spx.writeFile(RundownFile, RundownData);
+		res.json({ added: newItems.map(i => i.itemID) });
+	} catch (error) {
+		res.status(400).send('Could not add Scripture items: ' + error);
+	}
+});
+
+
 router.post('/gc/saveItemChanges', spxAuth.CheckLogin, async (req, res) => {
 	// Handles modification changes of a template in the rundown.
 	// Request: form data as JSON
@@ -1884,13 +1965,16 @@ router.post('/gc/saveItemChanges', spxAuth.CheckLogin, async (req, res) => {
 // FUNCTIONS --------------------------------------------------------------------------------------------------
 
 // Show Look: a SHOW_LOOK.html card in a rundown holds one shared look (style, theme,
-// font, entry animation, logo, colors). An item whose "look" field is "show" takes
-// every field the card has, from the first card in the same template folder.
+// font, entry animation, logo, colors). Items of the templates that follow it (or any
+// item with a "look" field set to "show") get every field the card has, from the first
+// card in the same template folder. The items themselves have no look inputs.
+const SHOW_LOOK_FOLLOWERS = /\/(PILL_STRAP|SCRIPTURE)\.html?$/i;
 function applyShowLook(fields, rundown, relpath) {
 	try {
 		if (!Array.isArray(fields) || !rundown?.templates || !relpath) return;
 		let look = fields.find(f => f.field === 'look');
-		if (!look || look.value !== 'show') return;
+		let follows = look ? look.value === 'show' : SHOW_LOOK_FOLLOWERS.test(String(relpath).replace(/\\/g, '/'));
+		if (!follows) return;
 		let folder = path.posix.dirname(String(relpath).replace(/\\/g, '/'));
 		let card = rundown.templates.find(t => {
 			let rp = String(t.relpath || '').replace(/\\/g, '/');
@@ -1899,8 +1983,9 @@ function applyShowLook(fields, rundown, relpath) {
 		if (!card || !Array.isArray(card.DataFields)) return;
 		card.DataFields.forEach(cardField => {
 			if (!cardField.field || cardField.value === undefined) return;
+			let value = spx.cleanUpString(String(cardField.value));
 			let target = fields.find(f => f.field === cardField.field);
-			if (target) { target.value = spx.cleanUpString(String(cardField.value)); }
+			if (target) { target.value = value; } else { fields.push({ field: cardField.field, value: value }); }
 		});
 	} catch (error) {
 		logger.warn('applyShowLook skipped: ' + error);

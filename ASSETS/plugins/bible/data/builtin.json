@@ -1,0 +1,26 @@
+[
+ {
+  "id": "kjv",
+  "name": "King James Version",
+  "abbr": "KJV",
+  "lang": "en",
+  "license": "Public domain.",
+  "file": "data/kjv.json"
+ },
+ {
+  "id": "onmm",
+  "name": "Biblica® Toleo Wazi Neno: Maandiko Matakatifu",
+  "abbr": "ONMM",
+  "lang": "sw",
+  "license": "Biblica® Toleo Wazi Neno: Maandiko Matakatifu™ (ONMM™). Copyright © 2018, 2024 Biblica, Inc. Licensed under CC BY-SA 4.0 (creativecommons.org/licenses/by-sa/4.0). Source: eBible.org.",
+  "file": "data/onmm.json"
+ },
+ {
+  "id": "kik",
+  "name": "Biblica® Kiugo Gĩtheru Kĩa Ngai Kĩhingũre",
+  "abbr": "Kikuyu",
+  "lang": "ki",
+  "license": "Biblica® Kiugo Gĩtheru Kĩa Ngai Kĩhingũre. Copyright © 2013 Biblica, Inc. Licensed under CC BY-SA 4.0 (creativecommons.org/licenses/by-sa/4.0). Source: eBible.org.",
+  "file": "data/kik.json"
+ }
+]
