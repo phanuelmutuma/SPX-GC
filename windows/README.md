@@ -9,27 +9,27 @@ and each church PC picks them up with one double-click.
 1. Copy `Install SPX.bat` to the PC (USB stick, or download it from this
    folder on GitHub) and double-click it.
    - It installs Git and Node.js if they are missing (using `winget`), downloads
-     SPX into `C:\SPX-GC`, installs its packages, and puts **Start SPX**,
-     **Stop SPX** and **Update SPX** shortcuts on the desktop.
+     SPX into `C:\SPX-GC`, installs its packages, and puts **CFF SPX**,
+     **Stop CFF SPX** and **Update CFF SPX** shortcuts on the desktop.
    - If the repository is private, Git opens a GitHub sign-in window the first
      time. Sign in once and it is remembered.
-2. Double-click **Start SPX** on the desktop.
+2. Double-click **CFF SPX** on the desktop.
    - The first time, Windows Firewall may ask about Node.js. Allow it on
      **private networks** if CasparCG, OBS or another PC needs to reach SPX.
 
 ## Every service
 
-- Double-click **Start SPX** (the green CFF / SPX icon). It does three things:
+- Double-click **CFF SPX** (the black CFF SPX icon). It does three things:
   stops any SPX that is running, gets the latest SPX from GitHub (skipped when
   there is no internet), and starts SPX. A black "CFF SPX server" window opens.
   **Keep it open**. The browser opens the **Service Rundown** after a few seconds.
-- Start SPX keeps this PC's projects and rundowns as they are (they are backed
+- CFF SPX keeps this PC's projects and rundowns as they are (they are backed
   up to `%USERPROFILE%\SPX-backups` before each update).
-- If another program (e.g. an older SPX) is using SPX's port, Start SPX closes
+- If another program (e.g. an older SPX) is using SPX's port, CFF SPX closes
   it, closes it again if it reopens, and stops it if it is a Windows service.
   If it still comes back, the window says what to do; it stays open so you can
   read it.
-- To shut down, close the "CFF SPX server" window, or double-click **Stop SPX**
+- To shut down, close the "CFF SPX server" window, or double-click **Stop CFF SPX**
   (works even if the window has disappeared).
 
 ## The rundown: Loop, Sermon, Scripture
@@ -60,13 +60,13 @@ The **SCRIPTURE** box under the preview puts Bible verses on air.
 
 ## Getting the latest changes
 
-**Start SPX** already gets the latest SPX every time. Use **Update SPX** only to
+**CFF SPX** already gets the latest SPX every time. Use **Update CFF SPX** only to
 also take the latest projects and rundowns from GitHub:
 
-1. Double-click **Update SPX**. It stops SPX first if it is running.
-2. Double-click **Start SPX**.
+1. Double-click **Update CFF SPX**. It stops SPX first if it is running.
+2. Double-click **CFF SPX**.
 
-Update SPX replaces this PC's projects and rundowns with the latest ones from
+Update CFF SPX replaces this PC's projects and rundowns with the latest ones from
 GitHub, so the main machine is the place to make lasting changes. Before
 updating, the PC's current projects are backed up to
 `%USERPROFILE%\SPX-backups\DATAROOT-<date-time>`. New rundowns created only on

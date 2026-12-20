@@ -11,6 +11,6 @@ if errorlevel 1 (
   exit /b 1
 )
 echo.
-echo  SPX is stopped. Double-click "Start SPX" to run it again.
+echo  SPX is stopped. Double-click "CFF SPX" to run it again.
 timeout /t 5 >nul
 exit /b 0

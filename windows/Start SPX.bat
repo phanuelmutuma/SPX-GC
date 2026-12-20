@@ -14,8 +14,6 @@ cd /d "%WIN%.."
 set "PATH=%ProgramFiles%\Git\cmd;%ProgramFiles%\nodejs;%PATH%"
 set "RUNDOWN=http://localhost:5656/gc/CFF%%20Thika%%20Kisii%%20Estate/Service%%20Rundown"
 
-REM Desktop shortcuts, with the church icon on Start SPX
-powershell -NoProfile -Command "$d=[Environment]::GetFolderPath('Desktop'); $w=(Resolve-Path '%WIN%').Path; $s=New-Object -ComObject WScript.Shell; foreach($n in @('Start SPX','Stop SPX','Update SPX')){ $l=$s.CreateShortcut((Join-Path $d ($n+'.lnk'))); $l.TargetPath=(Join-Path $w ($n+'.bat')); $l.WorkingDirectory=(Split-Path $w -Parent); if($n -eq 'Start SPX'){ $l.IconLocation=(Join-Path $w 'spx.ico')+',0'; $l.Description='Stop, update and start SPX' }; $l.Save() }"
 
 echo.
 echo  [1/3] Stopping SPX if it is running...
@@ -24,9 +22,11 @@ if errorlevel 1 goto cannotstop
 
 echo  [2/3] Getting the latest SPX...
 call :update
+REM Desktop shortcuts (after the update, so new names and icons apply at once)
+powershell -NoProfile -ExecutionPolicy Bypass -File "%WIN%shortcuts.ps1"
 
 echo  [3/3] Starting SPX. Keep this window open while you use SPX.
-echo        Close it (or double-click "Stop SPX") to shut SPX down.
+echo        Close it (or double-click "Stop CFF SPX") to shut SPX down.
 echo.
 REM open the Service Rundown in the browser a few seconds after the server starts
 start "" /b powershell -NoProfile -WindowStyle Hidden -Command "Start-Sleep 4; Start-Process '%RUNDOWN%'"
@@ -61,7 +61,7 @@ exit /b 0
 echo.
 echo  ==========================================================================
 echo   SPX cannot start: another program keeps using port 5656 (see above).
-echo   Follow the steps above, then double-click "Start SPX" again.
+echo   Follow the steps above, then double-click "CFF SPX" again.
 echo  ==========================================================================
 echo.
 pause

@@ -65,12 +65,12 @@ if ($svc) {
         if (-not (Get-PortHolder)) { Write-Host '  Done - the service is stopped and will not start again.'; exit 0 }
     } catch {
         Write-Host '  Windows needs administrator rights for that:'
-        Write-Host '  right-click "Start SPX" and choose "Run as administrator" once.'
+        Write-Host '  right-click "CFF SPX" and choose "Run as administrator" once.'
     }
 }
 
 Write-Host ''
 Write-Host ('  ' + $p.Name + ' keeps reopening on port ' + $Port + '.')
 Write-Host '  Remove it from Task Manager - Startup apps, or uninstall the older SPX,'
-Write-Host '  then double-click "Start SPX" again.'
+Write-Host '  then double-click "CFF SPX" again.'
 exit 1
