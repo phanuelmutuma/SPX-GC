@@ -27,12 +27,12 @@ and each church PC picks them up with one double-click.
 
 ## The rundown: Loop, Sermon, Scripture
 
-- **Loop pill:** press PLAY once and it stays on, moving through its messages
-  (welcome, socials, announcements). To change them, open the item and edit
+- **Loop pill** (blue, the first pill): press PLAY once and it stays on, moving
+  through its messages (welcome, socials, announcements). To change them, open the item and edit
   *Messages*: one per line, written as `Tab text | Main text`.
-- **Sermon pill:** press PLAY when the sermon starts. The loop pauses and the
-  pill moves between the sermon title and who is ministering. Press STOP (or
-  let it time out) and the loop carries on.
+- **Sermon pill** (gold): press PLAY when the sermon starts. It replaces the
+  loop on screen and moves between the sermon title and who is ministering.
+  When you STOP it, press PLAY on the Loop pill to bring the loop back.
 - *Show each message for* and *Between messages* set the speed, and whether
   the text just changes, animates out and in, or hides for a while.
 
@@ -44,7 +44,7 @@ The **SCRIPTURE** box under the preview puts Bible verses on air.
   **↓ / ↑** and **Enter** (or click) to pick one. The card shows **READY**;
   press **Enter** (or click the card) to put it on air.
 - Long passages are split into screens: **→** / **←** move through them.
-  **Esc** takes the verse off and the loop carries on.
+  **Esc** takes the verse off (press PLAY on the Loop pill to bring it back).
 - **RECENT** keeps the verses already shown. Click one to put it on air again.
 - The version box switches the Bible, even while a verse is on air.
   **Manage Bibles…** at the bottom of that box (or **BROWSE → BIBLES**) adds a

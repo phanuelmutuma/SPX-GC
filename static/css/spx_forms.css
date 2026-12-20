@@ -463,16 +463,7 @@
   .selectAll {
     font-size: 2em;
   }
-/* Pill and Scripture items: the loop settings (part of the loop, auto out, when it ends)
-   still drive the loop pause/resume but are set once, so they are not shown. */
-.itemrow:has([name="RundownItem[relpath]"][value*="PILL_STRAP"]) select[data-update="inloop"],
-.itemrow:has([name="RundownItem[relpath]"][value*="PILL_STRAP"]) select[data-update="autoout"],
-.itemrow:has([name="RundownItem[relpath]"][value*="PILL_STRAP"]) select[data-update="autonext"],
-.itemrow:has([name="RundownItem[relpath]"][value*="SCRIPTURE"]) select[data-update="inloop"],
-.itemrow:has([name="RundownItem[relpath]"][value*="SCRIPTURE"]) select[data-update="autoout"],
-.itemrow:has([name="RundownItem[relpath]"][value*="SCRIPTURE"]) select[data-update="autonext"] {
-    display: none;
-}
+
 
 /* Core rows (see tagCoreRows in spx_gc.js) */
 .itemrow[data-core] .coreBadge {
