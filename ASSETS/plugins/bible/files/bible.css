@@ -261,7 +261,13 @@
 #scriptureDesk .sd-sug span { flex: 1; overflow: hidden; text-overflow: ellipsis; color: #9aa6b5; font-size: 12px; }
 #scriptureDesk .sd-sug:hover, #scriptureDesk .sd-sug.on { background: #24518f; }
 #scriptureDesk .sd-sug.on span, #scriptureDesk .sd-sug:hover span { color: #d8e4f5; }
-#scriptureDesk .sd-card { min-height: 44px; margin-bottom: 6px; cursor: default; }
+/* fixed height, so the buttons below stay in place whatever the verse length */
+#scriptureDesk .sd-card {
+    height: 200px; min-height: 0; box-sizing: border-box; margin-bottom: 6px; cursor: default;
+    display: flex; flex-direction: column; overflow: hidden;
+}
+#scriptureDesk .sd-card .sd-text { flex: 1 1 auto; min-height: 0; max-height: none; }
+#scriptureDesk .sd-card.ready { cursor: pointer; }
 #scriptureDesk .sd-state:empty, #scriptureDesk .sd-ref:empty, #scriptureDesk .sd-text:empty { display: none; }
 #scriptureDesk .sd-list-head { margin-top: 8px; }
 #scriptureDesk .sd-list { max-height: 260px; overflow-y: auto; }
