@@ -235,12 +235,18 @@
 #scriptureDesk .sd-n { display: inline-block; width: 22px; color: #8fb6ff; font-weight: 700; }
 
 /* ---------- Smaller preview: show only the lower-third strip (bottom half of the picture) ---------- */
+/* The preview sits under the rundown items (see #previewHolder in view-controller) and
+   shows only the band where the lower thirds are (70% to 98% of the picture's height,
+   more when a tall graphic such as a long verse is on air: see preview-fit.js). */
+#previewWidthRuler { display: none; }   /* the preview is sized from #previewHolder now */
+#previewHolder { flex: 0 0 auto; margin-top: 10px; border-radius: 0.4em; overflow: hidden; }
 #previewBG {
     height: auto !important;
-    aspect-ratio: 16 / 4.5;
+    aspect-ratio: 16 / 2.52;     /* 28% of a 16:9 picture */
 }
-#previewBG #previewIF {
-    margin-top: -28.125%;        /* half of the 16:9 height, as a share of the width */
+#previewBG #previewIF {          /* positioned and zoomed by preview-fit.js */
+    position: absolute; top: 0; left: 0; margin: 0;
+    transform-origin: 0 0; transition: transform 0.25s ease-out;
 }
 
 /* ---------- desk: suggestions, recent, tighter spacing ---------- */
@@ -266,7 +272,8 @@
     height: 200px; min-height: 0; box-sizing: border-box; margin-bottom: 6px; cursor: default;
     display: flex; flex-direction: column; overflow: hidden;
 }
-#scriptureDesk .sd-card { height: 300px; padding: 6px 4px 6px 8px; }
+/* the verse list takes the height the screen has to spare */
+#scriptureDesk .sd-card { height: clamp(180px, calc(100vh - 300px), 640px); padding: 6px 4px 6px 8px; }
 #scriptureDesk .sd-card.onair { background: #2b313a; }
 #scriptureDesk .sd-card-head { flex: 0 0 auto; display: flex; gap: 8px; align-items: baseline; padding: 0 4px 4px 2px; white-space: nowrap; overflow: hidden; }
 #scriptureDesk .sd-card-head .sd-ref { font-size: 13px; margin: 0; overflow: hidden; text-overflow: ellipsis; }

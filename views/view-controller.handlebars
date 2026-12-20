@@ -977,6 +977,65 @@
                 </div>
             </div>
 
+            <!-- CFF: the preview sits under the rundown items, where there is room; the
+                 right column is left to the Scripture desk. Cropped to the lower thirds. -->
+            <div id="previewHolder">
+              <div id="previewBG"
+                style="background-color: rgb(0, 0, 0);
+                       width:100%;
+                       height:27%;
+                       overflow: hidden;
+                       position: relative;
+                       {{#ifValue renderer "popup"}}
+                        display: none;
+                       {{else}}
+                        display: block;
+                       {{/ifValue}}
+                       opacity:0.1;">
+                <div  id="LocalRendererDisabledNotification"
+                      style="width: 100%;
+                      {{#ifValue disableLRender "true"}}
+                      opacity: 1;
+                      {{else}}
+                      opacity: 0;
+                      {{/ifValue}}
+                      position: absolute;
+                      top: 0; left: 0;
+                      height: 100%; 
+                      z-index:10;
+                      text-align: center;
+                      display: flex; 
+                      justify-content: center; 
+                      align-items:center;
+                      background: transparent;
+                      color: rgb(54, 54, 54);">Local SPX Renderer<br>DISABLED</div>
+
+                <div id="loaderHolder">
+                  <div id="loader"></div>
+                </div>
+
+                <iframe
+                  width="{{{localPreviewSize width}}}" 
+                  height="{{{localPreviewSize height}}}"
+                  id="previewIF"
+                  name="LOCAL"
+                  data-comment: "Here we had width: {{width}} and height {{height}}"
+
+                  {{#ifValue disableLRender "true"}}
+                    src="/templates/empty.html"
+                  {{else}}
+                    src="/renderer"
+                  {{/ifValue}}
+                  class="renderer"
+                  {{#if background}}
+                    style="background-image: url('/{{background}}'); background-size: 100% 100%; position: absolute; top: 0; left: 0;"
+                  {{/if}}
+                  onLoad="localRendererLoaded();"
+                ></iframe>
+                
+              </div>
+            </div>
+
             <div style="padding-top: 10px;">
 
 
@@ -1018,61 +1077,23 @@
 
           <!-- background: {{background}} -->
 
-          <div id="previewBG"
-            style="background-color: rgb(0, 0, 0);
-                   width:100%;
-                   height:27%;
-                   overflow: hidden;
-                   position: relative;
-                   {{#ifValue renderer "popup"}}
-                    display: none;
-                   {{else}}
-                    display: block;
-                   {{/ifValue}}
-                   opacity:0.1;">
-            <div  id="LocalRendererDisabledNotification"
-                  style="width: 100%;
-                  {{#ifValue disableLRender "true"}}
-                  opacity: 1;
-                  {{else}}
-                  opacity: 0;
-                  {{/ifValue}}
-                  position: absolute;
-                  top: 0; left: 0;
-                  height: 100%; 
-                  z-index:10;
-                  text-align: center;
-                  display: flex; 
-                  justify-content: center; 
-                  align-items:center;
-                  background: transparent;
-                  color: rgb(54, 54, 54);">Local SPX Renderer<br>DISABLED</div>
+          <!-- the preview is under the rundown items (left column), see #previewHolder -->
 
-            <div id="loaderHolder">
-              <div id="loader"></div>
-            </div>
 
-            <iframe
-              width="{{{localPreviewSize width}}}" 
-              height="{{{localPreviewSize height}}}"
-              id="previewIF"
-              name="LOCAL"
-              data-comment: "Here we had width: {{width}} and height {{height}}"
+          <HR id="previewWidthRuler"> <!-- ===========================================================  -->
 
-              {{#ifValue disableLRender "true"}}
-                src="/templates/empty.html"
-              {{else}}
-                src="/renderer"
-              {{/ifValue}}
-              class="renderer"
-              {{#if background}}
-                style="background-image: url('/{{background}}'); background-size: 100% 100%; position: absolute; top: 0; left: 0;"
-              {{/if}}
-              onLoad="localRendererLoaded();"
-            ></iframe>
-            
+          <div id="controllerPluginButtons" style="border:0px dashed yellow">
+            <!-- plugins zone, see hookLoadControllerPlugins -->
           </div>
 
+          <!-- showExtras generated here. In future releases this may move to plugins -->
+          <script src="{{profiledataObj.showExtras.customscript}}"></script>
+          {{{ GenerateCustomControls profiledataObj.showExtras.CustomControls }}}
+          <script defer src="{{globalExtras.customscript}}"></script>
+          {{{ GenerateCustomControls globalExtras.CustomControls }}}
+
+          <!-- CFF: renderer OPTIONS at the bottom, so the Scripture desk starts at the top -->
+          <div style="margin-top: 10px;"></div>
           <div id="controllerFunctionsZone" style="opacity:0;">
             <div id="renderOptionsFoldable" style="position: relative;">
 
@@ -1203,18 +1224,6 @@
             </div> <!-- foldable end -->
           </div><!-- zone ended -->
 
-          <HR id="previewWidthRuler"> <!-- ===========================================================  -->
-
-          <div id="controllerPluginButtons" style="border:0px dashed yellow">
-            <!-- plugins zone, see hookLoadControllerPlugins -->
-          </div>
-
-          <!-- showExtras generated here. In future releases this may move to plugins -->
-          <script src="{{profiledataObj.showExtras.customscript}}"></script>
-          {{{ GenerateCustomControls profiledataObj.showExtras.CustomControls }}}
-          <script defer src="{{globalExtras.customscript}}"></script>
-          {{{ GenerateCustomControls globalExtras.CustomControls }}}
-
         </div>
     </div><!-- content end -->
 
@@ -1322,7 +1331,8 @@
           DefaultY = '1080px';
       }
 
-      let Wpx = document.getElementById('previewWidthRuler').offsetWidth;
+      let holder = document.getElementById('previewHolder');
+      let Wpx = holder ? holder.clientWidth : document.getElementById('previewWidthRuler').offsetWidth;
       let Sca = Wpx/parseInt(DefaultX);
       let Hpx = parseInt(parseInt(DefaultY) * Sca);
       document.getElementById('previewBG').style.width=Wpx+'px';

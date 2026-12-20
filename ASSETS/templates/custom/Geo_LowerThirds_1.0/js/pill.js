@@ -106,19 +106,15 @@ function fitText() {
     var bar = e('bar');
     text.style.fontSize = '';
     if (PILL_LAYOUT === 'scripture') {
-        // Verses wrap in at most four lines: a long verse first makes the bar wider
-        // (66% up to 92% of the screen), and only then is the text made smaller.
+        // The text always stays full size. A verse longer than four lines first makes the
+        // bar wider (66% up to 92% of the screen); a longer one still wraps onto more lines
+        // and the bar grows upwards.
         var gfx = e('gfx');
         gfx.style.width = ''; gfx.style.maxWidth = '';
-        var size = parseFloat(getComputedStyle(text).fontSize), min = size * 0.55;
+        var size = parseFloat(getComputedStyle(text).fontSize);
         var lineH = parseFloat(getComputedStyle(text).lineHeight) / size || 1.3;
-        var tooTall = function () { return text.scrollHeight > size * lineH * 4.2; };
-        for (var w = 68; w <= 92 && tooTall(); w += 2) {
+        for (var w = 68; w <= 92 && text.scrollHeight > size * lineH * 4.2; w += 2) {
             gfx.style.width = w + 'vw'; gfx.style.maxWidth = w + 'vw';
-        }
-        while (tooTall() && size > min) {
-            size -= 0.5;
-            text.style.fontSize = size + 'px';
         }
         return;
     }

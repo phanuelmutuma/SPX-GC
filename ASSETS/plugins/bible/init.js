@@ -1,5 +1,6 @@
 import { BiblePanel } from "./files/panel.js";
 import { ScriptureDesk } from "./files/desk.js";
+import { startPreviewFit } from "./files/preview-fit.js";
 
 // Scripture desk (docked under the preview) + Bible browse panel.
 function PluginInstance() {
@@ -18,6 +19,7 @@ function PluginInstance() {
         document.head.appendChild(css);
         let anchor = document.getElementById("controllerPluginButtons");
         if (anchor) desk.mount(anchor);
+        startPreviewFit();
     }
 }
 
