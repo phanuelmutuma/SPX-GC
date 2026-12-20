@@ -3,7 +3,7 @@ setlocal
 title Install SPX (CFF Thika Kisii Estate)
 REM One-time setup for a church Windows PC.
 REM Installs Git and Node.js (if missing), downloads SPX from GitHub into C:\SPX-GC,
-REM installs its packages and puts "Start SPX" and "Update SPX" shortcuts on the desktop.
+REM installs its packages and puts "Start SPX", "Stop SPX" and "Update SPX" shortcuts on the desktop.
 
 set "REPO=https://github.com/phanuelmutuma/SPX-GC.git"
 set "DEST=C:\SPX-GC"
@@ -45,7 +45,7 @@ echo Installing packages...
 call npm install --omit=dev --no-audit --no-fund || ( echo Package install failed. & pause & exit /b 1 )
 
 echo Creating desktop shortcuts...
-powershell -NoProfile -Command "$d=[Environment]::GetFolderPath('Desktop'); $s=New-Object -ComObject WScript.Shell; foreach($n in @('Start SPX','Update SPX')){ $l=$s.CreateShortcut((Join-Path $d ($n+'.lnk'))); $l.TargetPath=(Join-Path '%DEST%\windows' ($n+'.bat')); $l.WorkingDirectory='%DEST%'; $l.Save() }"
+powershell -NoProfile -Command "$d=[Environment]::GetFolderPath('Desktop'); $s=New-Object -ComObject WScript.Shell; foreach($n in @('Start SPX','Stop SPX','Update SPX')){ $l=$s.CreateShortcut((Join-Path $d ($n+'.lnk'))); $l.TargetPath=(Join-Path '%DEST%\windows' ($n+'.bat')); $l.WorkingDirectory='%DEST%'; $l.Save() }"
 
 echo.
 echo === Done. Double-click "Start SPX" on the desktop to run it. ===

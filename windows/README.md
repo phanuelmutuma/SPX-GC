@@ -9,8 +9,8 @@ and each church PC picks them up with one double-click.
 1. Copy `Install SPX.bat` to the PC (USB stick, or download it from this
    folder on GitHub) and double-click it.
    - It installs Git and Node.js if they are missing (using `winget`), downloads
-     SPX into `C:\SPX-GC`, installs its packages, and puts **Start SPX** and
-     **Update SPX** shortcuts on the desktop.
+     SPX into `C:\SPX-GC`, installs its packages, and puts **Start SPX**,
+     **Stop SPX** and **Update SPX** shortcuts on the desktop.
    - If the repository is private, Git opens a GitHub sign-in window the first
      time. Sign in once and it is remembered.
 2. Double-click **Start SPX** on the desktop.
@@ -25,7 +25,8 @@ and each church PC picks them up with one double-click.
   it, closes it again if it reopens, and stops it if it is a Windows service.
   If it still comes back, the window says what to do; it stays open so you can
   read it.
-- To shut down, close the "SPX server" window.
+- To shut down, close the "SPX server" window, or double-click **Stop SPX**
+  (works even if the window has disappeared).
 
 ## The rundown: Loop, Sermon, Scripture
 
@@ -55,9 +56,8 @@ The **SCRIPTURE** box under the preview puts Bible verses on air.
 
 ## Getting the latest changes
 
-1. Close the "SPX server" window (Update refuses to run while SPX is open).
-2. Double-click **Update SPX**.
-3. Start SPX again.
+1. Double-click **Update SPX**. It stops SPX first if it is running.
+2. Double-click **Start SPX**.
 
 The update replaces this PC's projects and rundowns with the latest ones from
 GitHub, so the main machine is the place to make lasting changes. Before
