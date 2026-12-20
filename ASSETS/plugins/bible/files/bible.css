@@ -176,3 +176,60 @@
     #biblePanel .bp-left { width: 220px; }
     #biblePanel .bp-box { width: 98vw; height: 94vh; }
 }
+
+/* ---------- Scripture desk (docked under the preview) ---------- */
+#scriptureDesk {
+    margin: 8px 0 12px;
+    padding: 10px;
+    background: #22272e;
+    border: 1px solid #3c4450;
+    border-radius: 6px;
+    color: #e8ecf1;
+    outline: none;
+    white-space: normal;
+}
+#scriptureDesk:focus-within, #scriptureDesk:focus { border-color: #5b8de0; }
+#scriptureDesk .btn { width: auto; height: 30px; padding: 0 12px; white-space: nowrap; }
+#scriptureDesk .sd-head, #scriptureDesk .sd-controls, #scriptureDesk .sd-list-head {
+    display: flex; gap: 6px; align-items: center;
+}
+#scriptureDesk .sd-head b, #scriptureDesk .sd-list-head b { letter-spacing: 0.1em; flex: 1; font-size: 13px; }
+#scriptureDesk select, #scriptureDesk input[type="text"], #scriptureDesk textarea {
+    border-radius: 4px; border: 1px solid #4a5462; background: #11151a; color: #fff; font-size: 14px;
+}
+#scriptureDesk select { height: 30px; max-width: 140px; }
+#scriptureDesk input[type="text"] {
+    display: block; width: 100%; box-sizing: border-box; height: 38px; margin: 8px 0; padding: 0 10px; font-size: 16px;
+}
+#scriptureDesk textarea { display: block; width: 100%; box-sizing: border-box; padding: 6px 8px; resize: vertical; font-family: inherit; }
+
+#scriptureDesk .sd-card {
+    border-radius: 6px; padding: 8px 10px; margin-bottom: 8px;
+    background: #2b313a; border-left: 6px solid #6b7686; min-height: 70px;
+}
+#scriptureDesk .sd-card.ready { border-left-color: #e0a030; }
+#scriptureDesk .sd-card.onair { border-left-color: #e03b3b; background: #3a2629; }
+#scriptureDesk .sd-card.missing { border-left-color: #e03b3b; }
+#scriptureDesk .sd-state { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: #9aa6b5; }
+#scriptureDesk .sd-card.ready .sd-state { color: #ffcf6e; }
+#scriptureDesk .sd-card.onair .sd-state { color: #ff7b7b; }
+#scriptureDesk .sd-ref { font-weight: 700; font-size: 15px; margin: 3px 0; }
+#scriptureDesk .sd-text { font-size: 13px; line-height: 1.4; color: #d3dae3; max-height: 9.5em; overflow-y: auto; }
+#scriptureDesk #sdAdd { margin-top: 6px; }
+
+#scriptureDesk .sd-page { min-width: 44px; text-align: center; font-size: 13px; color: #9aa6b5; }
+#scriptureDesk #sdGo { flex: 1; }
+#scriptureDesk .btn:disabled { opacity: 0.4; cursor: default; }
+#scriptureDesk .sd-keys { font-size: 11px; color: #8a95a3; margin: 6px 0 10px; }
+
+#scriptureDesk .sd-list-edit { margin: 6px 0; }
+#scriptureDesk .sd-list-edit .btn { margin-top: 6px; }
+#scriptureDesk .sd-list { margin-top: 6px; }
+#scriptureDesk .sd-item {
+    padding: 6px 8px; margin: 2px 0; border-radius: 4px; cursor: pointer; font-size: 14px; background: #2b313a;
+}
+#scriptureDesk .sd-item:hover { background: #343b46; }
+#scriptureDesk .sd-item.on { background: #24518f; }
+#scriptureDesk .sd-item.live { box-shadow: inset 4px 0 0 #e03b3b; }
+#scriptureDesk .sd-item.bad { color: #ff9b9b; }
+#scriptureDesk .sd-n { display: inline-block; width: 22px; color: #8fb6ff; font-weight: 700; }

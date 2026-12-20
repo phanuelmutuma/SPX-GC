@@ -25,6 +25,21 @@ and each church PC picks them up with one double-click.
   page is open in the browser.
 - To shut down, close the "SPX server" window.
 
+## Scripture during the sermon (Scripture desk)
+
+The **SCRIPTURE** box under the preview puts Bible verses on air.
+
+- **Before the service:** click **EDIT** under *Sermon verses*, paste the
+  pastor's verses (e.g. `John 3:16; Romans 8:28; Zaburi 23`) and click **DONE**.
+- **During the sermon:** press **↓** (or click a verse in the list) to put the
+  next verse on air. Long passages are split into screens: **→** / **←** move
+  through them. **Esc** takes the verse off and the loop carries on.
+- **Unplanned verse:** type it (e.g. `Isaiah 1:18`), press **Enter** to check
+  it, and **Enter** again to put it on air.
+- The version box (KJV / Swahili / Kikuyu) switches the language, even while a
+  verse is on air. **BROWSE** opens the whole Bible for reading, word search and
+  installing your own Bible (XML) on this PC.
+
 ## Getting the latest changes
 
 1. Close the "SPX server" window (Update refuses to run while SPX is open).

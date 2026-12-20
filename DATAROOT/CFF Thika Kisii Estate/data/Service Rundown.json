@@ -1,7 +1,7 @@
 {
   "warning": "Modifications done in the SPX will overwrite this file.",
   "copyright": "(c) 2020- SPX Graphics (https://spxgraphics.com)",
-  "updated": "2026-12-20T04:42:15.629Z",
+  "updated": "2026-12-20T05:21:25.147Z",
   "templates": [
     {
       "description": "SHOW LOOK – one look for all lower thirds",
@@ -569,19 +569,19 @@
           "field": "f0",
           "ftype": "textfield",
           "title": "Reference",
-          "value": "isaiah 1:18"
+          "value": "Isaiah 1:18"
         },
         {
           "field": "f17",
           "ftype": "textfield",
           "title": "Version (optional)",
-          "value": "NKJV"
+          "value": "KJV"
         },
         {
           "field": "f1",
           "ftype": "textarea",
           "title": "Verse",
-          "value": "(paste the Isaiah 1:18 NKJV verse here)"
+          "value": "Come now, and let us reason together, saith the LORD: though your sins be as scarlet, they shall be as white as snow; though they be red like crimson, they shall be as wool."
         },
         {
           "field": "inloop",

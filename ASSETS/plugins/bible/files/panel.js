@@ -1,6 +1,7 @@
 // Bible panel for the SPX controller: find a passage, then fill the selected
 // Scripture item or add new Scripture items to the rundown.
 import { importBibleXml, EN_BOOKS } from './xml-import.js';
+import * as core from './bible-core.js';
 
 const ROOT = '/plugins/bible/';
 const MAX_CHARS = 330;          // about what fits in the Scripture lower third at full size
@@ -20,16 +21,19 @@ function esc(s) {
     return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 }
 
-export function BiblePanel() {
+export function BiblePanel(onUse, onVersionsChanged) {
     const P = this;
     let versions = [], bible = null, bookIdx = 0, chapter = 1, sel = null, anchor = null;
     let el = null;
 
     // ---------- open / close ----------
-    P.open = async () => {
+    P.open = async (opts) => {
+        opts = opts || {};
         if (!el) build();
         el.style.display = 'flex';
-        if (!versions.length) await loadVersions();
+        let want = core.preferredVersion(versions.length ? versions : await core.getVersions());
+        if (!versions.length || (bible && bible.id !== want)) await loadVersions(want);
+        if (opts.search) { q('#bpSearch').value = opts.search; find(); }
         el.querySelector('#bpSearch').focus();
     };
     P.close = () => { if (el) el.style.display = 'none'; };
@@ -58,8 +62,8 @@ export function BiblePanel() {
             </div>
           </div>
           <div class="bp-foot">
-            <div id="bpSummary" class="bp-summary">Click a verse; Shift+click another to select a range.</div>
-            <button id="bpFill" class="btn bg_green" title="Put the selection into the Scripture item selected in the rundown">FILL SELECTED SCRIPTURE ITEM</button>
+            <div id="bpSummary" class="bp-summary">Click a verse; Shift+click another to select a range, then USE ON DESK.</div>
+            <button id="bpUse" class="btn bg_green" title="Send the selection to the Scripture desk, ready to go on air">USE ON DESK</button>
             <button id="bpAdd" class="btn bg_blue" title="Add the selection to the rundown as new Scripture item(s), after the selected item">ADD AS NEW ITEM(S)</button>
           </div>
           <div id="bpLicense" class="bp-license"></div>
@@ -90,7 +94,7 @@ export function BiblePanel() {
         q('#bpVersion').onchange = () => loadBible(q('#bpVersion').value);
         q('#bpGo').onclick = find;
         q('#bpSearch').addEventListener('keydown', ev => { if (ev.key === 'Enter') find(); });
-        q('#bpFill').onclick = fillSelected;
+        q('#bpUse').onclick = useOnDesk;
         q('#bpAdd').onclick = addItems;
         q('#bpInstall').onclick = () => { q('#bpInstallBox').style.display = 'flex'; q('#bpInstallMsg').textContent = ''; };
         q('#bpCancel').onclick = () => { q('#bpInstallBox').style.display = 'none'; };
@@ -103,7 +107,7 @@ export function BiblePanel() {
 
     // ---------- versions ----------
     async function loadVersions(selectId) {
-        versions = await (await fetch('/bibleapi/list')).json();
+        versions = await core.getVersions(true);
         let s = q('#bpVersion');
         s.innerHTML = versions.map(v => `<option value="${esc(v.id)}">${esc(v.abbr)} – ${esc(v.name)}${v.builtin ? '' : ' (installed)'}</option>`).join('');
         let want = selectId || localStorage.getItem('spxBibleVersion') || (versions[0] && versions[0].id);
@@ -116,9 +120,7 @@ export function BiblePanel() {
         let v = versions.find(x => x.id === id);
         if (!v) return;
         q('#bpVerses').innerHTML = '<div class="bp-note">Loading ' + esc(v.name) + '…</div>';
-        let data = await (await fetch(ROOT + v.file)).json();
-        data.books.forEach((b, i) => { if (b.i === undefined) b.i = i; });
-        bible = data;
+        bible = await core.getBible(id);
         localStorage.setItem('spxBibleVersion', id);
         q('#bpLicense').textContent = data.license || '';
         let keep = bible.books.findIndex(b => b.i === (bible && bookIdx !== null && bible.books[bookIdx] ? bible.books[bookIdx].i : 42));
@@ -192,7 +194,7 @@ export function BiblePanel() {
 
     function summary() {
         let s = selection();
-        if (!s || !s.verses.length) { q('#bpSummary').textContent = 'Click a verse; Shift+click another to select a range.'; return; }
+        if (!s || !s.verses.length) { q('#bpSummary').textContent = 'Click a verse; Shift+click another to select a range, then USE ON DESK.'; return; }
         let text = s.verses.map(x => x.t).join(' '), n = chunks(s).length;
         q('#bpSummary').innerHTML = '<b>' + esc(refOf(s.book, s.ch, s.verses[0].v, s.verses[s.verses.length - 1].v)) + ' · ' + esc(bible.abbr) + '</b> — ' +
             text.length + ' characters' + (n > 1 ? ' · <span class="bp-warn">too long for one lower third: ADD AS NEW ITEMS makes ' + n + ' items</span>' : '');
@@ -261,26 +263,11 @@ export function BiblePanel() {
     // ---------- rundown ----------
     function isScriptureRow(row) { return row && /SCRIPTURE\.html/i.test(row.innerHTML); }
 
-    async function fillSelected() {
-        let s = selection();
-        if (!s || !s.verses.length) return toast('Select one or more verses first.', 'warn');
-        let row = typeof getFocusedRow === 'function' ? getFocusedRow() : null;
-        if (!isScriptureRow(row)) return toast('Select a Scripture item in the rundown first (or use ADD AS NEW ITEM).', 'warn');
-        let c = chunks(s);
-        let item = c.length === 1 ? c[0] : { f0: refOf(s.book, s.ch, s.verses[0].v, s.verses[s.verses.length - 1].v), f17: bible.abbr || '', f1: s.verses.map(x => x.t).join(' ') };
-        Object.keys(item).forEach(k => { let f = row.querySelector('[data-update="' + k + '"]'); if (f) f.value = item[k]; });
-        // save like the item's SAVE button, without opening the editor
-        let form = row.querySelector('form');
-        let DataFields = Array.from(form.elements).filter(i => i.getAttribute('data-role') === 'userEditable')
-            .map(i => ({ field: i.getAttribute('data-update'), value: i.type === 'checkbox' ? (i.checked ? '1' : '0') : i.value }));
-        try {
-            let r = await axios.post('/gc/saveItemChanges', { DataFields: DataFields, rundownfile: document.getElementById('datafile').value, epoch: row.getAttribute('data-spx-epoch') });
-            if (r.data && r.data[1]) row.querySelector('.truncate').innerHTML = r.data[1];
-            toast(item.f0 + ' saved to the selected Scripture item' + (c.length > 1 ? ' (long: it will shrink to fit)' : '') + '.', 'info');
-            if (row.getAttribute('data-spx-onair') === 'true' && typeof continueUpdateStop === 'function') continueUpdateStop('update', row);
-        } catch (e) {
-            toast('Could not save the item: ' + e, 'error');
-        }
+    function useOnDesk() {
+        if (!sel) return toast('Select one or more verses first.', 'warn');
+        let b = bible.books[sel.book];
+        onUse(bible.id, { bi: b.i, ch: sel.ch, v1: sel.v1, v2: sel.v2 });
+        P.close();
     }
 
     async function addItems() {
@@ -328,6 +315,7 @@ export function BiblePanel() {
         q('#bpInstallMsg').textContent = entry.name + ' installed.';
         pending = null; q('#bpFile').value = ''; q('#bpName').value = ''; q('#bpAbbr').value = ''; q('#bpDoInstall').disabled = true;
         await loadVersions(entry.id);
+        if (onVersionsChanged) onVersionsChanged(entry.id);
         q('#bpInstallBox').style.display = 'none';
     }
 
@@ -338,7 +326,9 @@ export function BiblePanel() {
         await fetch('/bibleapi/remove', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ id: id }) });
         q('#bpInstallMsg').textContent = v.name + ' removed.';
         localStorage.removeItem('spxBibleVersion');
+        core.forgetBible(id);
         await loadVersions();
+        if (onVersionsChanged) onVersionsChanged();
     }
 }
 

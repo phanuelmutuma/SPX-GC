@@ -1,26 +1,23 @@
-import * as UI from "../lib/ui.js";
 import { BiblePanel } from "./files/panel.js";
+import { ScriptureDesk } from "./files/desk.js";
 
-// Bible panel: find scripture and send it to Scripture items in the rundown.
+// Scripture desk (docked under the preview) + Bible browse panel.
 function PluginInstance() {
-    var plug = this;
-    var panel = new BiblePanel();
+    let desk = null;
+    const panel = new BiblePanel(
+        (versionId, passage) => desk.use(versionId, passage),
+        (selectId) => desk.versionsChanged(selectId)
+    );
+    desk = new ScriptureDesk((opts) => panel.open(opts));
 
     this.render = () => {
-        console.log('PLUGIN loading: bible...');
+        console.log('PLUGIN loading: bible (Scripture desk)...');
         let css = document.createElement('link');
         css.rel = 'stylesheet';
         css.href = '/plugins/bible/files/bible.css';
         document.head.appendChild(css);
-
-        this.btn = UI.button({
-            description: 'Bible – find scripture',
-            overToolTip: 'Open the Bible: find a passage and send it to a Scripture item',
-            caption: 'BIBLE',
-            color: 'blue'
-        });
-        document.getElementById("controllerPluginButtons").appendChild(this.btn);
-        this.btn.querySelector('#btn').addEventListener("click", function () { panel.open(); });
+        let anchor = document.getElementById("controllerPluginButtons");
+        if (anchor) desk.mount(anchor);
     }
 }
 

@@ -1865,6 +1865,7 @@ router.post('/bibleapi/install', spxAuth.CheckLogin, bibleBodyParser, (req, res)
 		let abbr = String(bible.abbr || bible.name || 'Bible').trim().slice(0, 24);
 		let id = 'my-' + abbr.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 		let entry = { id: id, name: String(bible.name || abbr).slice(0, 120), abbr: abbr, lang: bible.lang || '', license: 'Installed from your own file on this PC (not shared).', file: 'installed/' + id + '.json' };
+		entry.names = bible.books.map((b, k) => [b.i === undefined ? k : b.i, String(b.n || '')]);
 		fs.mkdirSync(bibleDir('installed'), { recursive: true });
 		fs.writeFileSync(bibleDir(entry.file), JSON.stringify({ id: id, name: entry.name, abbr: abbr, lang: entry.lang, license: entry.license, books: bible.books }));
 		let index = readJsonFileSafe(bibleDir('installed/index.json'), []).filter(b => b.id !== id);
