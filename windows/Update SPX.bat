@@ -14,7 +14,7 @@ if errorlevel 1 (
   pause & exit /b 1
 )
 
-git fetch origin || ( echo Could not reach GitHub. Check the internet connection. & pause & exit /b 1 )
+git fetch --depth 1 origin master || ( echo Could not reach GitHub. Check the internet connection. & pause & exit /b 1 )
 
 REM Back up this PC's projects and rundowns first: the update replaces them with the latest from GitHub.
 for /f %%t in ('powershell -NoProfile -Command "Get-Date -Format yyyyMMdd-HHmmss"') do set "STAMP=%%t"

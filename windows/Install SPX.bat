@@ -37,7 +37,7 @@ if exist "%DEST%\.git" (
   echo SPX is already installed in %DEST%. Use "Update SPX" to get the latest version.
 ) else (
   echo Downloading SPX...
-  git clone "%REPO%" "%DEST%" || ( echo Download failed. & pause & exit /b 1 )
+  git clone --depth 1 --single-branch --branch master "%REPO%" "%DEST%" || ( echo Download failed. & pause & exit /b 1 )
 )
 
 cd /d "%DEST%"
