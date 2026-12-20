@@ -342,7 +342,10 @@
 #scriptureDesk .sg-group.g-verse { color: #7fd48a; }
 #scriptureDesk .sg-screen sup { min-width: 18px; display: inline-block; }
 #scriptureDesk .sg-foot { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 11px; color: #8a95a3; }
-#scriptureDesk .sg-foot #sgStatus { flex: 1; min-width: 0; }
+#scriptureDesk .sg-foot { flex-wrap: wrap; }
+#scriptureDesk .sg-foot #sgStatus { flex: 1 1 100%; min-width: 0; order: 2; }
+#scriptureDesk .sg-foot .sg-foot-btns { display: flex; gap: 6px; width: 100%; }
+#scriptureDesk .sg-foot .sg-foot-btns #sgLook { flex: 1; max-width: none; }
 #scriptureDesk .sg-foot .btn { height: 24px; padding: 0 8px; font-size: 11px; }
 #scriptureDesk .sg-err { color: #ff9b9b; }
 #scriptureDesk .sg-signin { padding: 6px 2px; }

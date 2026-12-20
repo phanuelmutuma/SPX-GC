@@ -47,9 +47,11 @@ function buildSong() {
     });
 }
 
-function linesHtml(text) {
-    return text.split(/\r?\n|<br\s*\/?>/i).map(function (l) { return l.trim(); }).filter(Boolean)
-        .map(function (l) { return '<span class="line">' + escHtml(l) + '</span>'; }).join('');
+// oneLine (the full-width band): the lines run on as one, with a small divider between them
+function linesHtml(text, oneLine) {
+    var parts = text.split(/\r?\n|<br\s*\/?>/i).map(function (l) { return l.trim(); }).filter(Boolean).map(escHtml);
+    if (oneLine) return '<span class="line">' + parts.join('<span class="sep">/</span>') + '</span>';
+    return parts.map(function (l) { return '<span class="line">' + l + '</span>'; }).join('');
 }
 
 // Width the card needs for this content. A line too wide for the screen first makes the
@@ -58,25 +60,26 @@ function measure(title, html) {
     var gfx = document.getElementById('gfx');
     var probe = gfx.cloneNode(true);
     probe.id = 'gfxProbe';
-    probe.style.cssText = 'position:absolute;visibility:hidden;width:auto;max-width:none;left:0;bottom:0;transform:none;transition:none;opacity:0;';
+    probe.style.cssText = 'position:absolute;visibility:hidden;width:auto;max-width:none;right:auto;left:0;bottom:0;transform:none;transition:none;opacity:0;';
     probe.querySelector('#lines').innerHTML = html;
     probe.querySelector('#lines').className = 'lines';
     probe.querySelector('#lines').style.fontSize = '';
     probe.querySelector('#titleText').textContent = title;
     probe.querySelectorAll('[id]').forEach(function (n) { n.removeAttribute('id'); });
     document.querySelector('.SPXWindow').appendChild(probe);
-    var max = window.innerWidth * 0.86;
+    var max = window.innerWidth * (gfx.classList.contains('band') ? 1 : 0.86);
     var w = Math.ceil(probe.getBoundingClientRect().width) + 2;
-    var scale = 1;
+    var scale = 1, fontPx = 0;
     if (w > max) {
         var ln = probe.querySelector('.lines');
         var pad = probe.offsetWidth - ln.offsetWidth;   // the card's padding
-        scale = Math.max(0.8, (max - pad) / ln.scrollWidth);
-        ln.style.fontSize = (parseFloat(getComputedStyle(ln).fontSize) * scale) + 'px';
+        scale = Math.max(gfx.classList.contains('band') ? 0.62 : 0.8, (max - pad) / ln.scrollWidth);
+        var fontPx = parseFloat(getComputedStyle(ln).fontSize) * scale;
+        ln.style.fontSize = fontPx + 'px';
         w = Math.ceil(probe.getBoundingClientRect().width) + 2;
     }
     probe.remove();
-    return { width: Math.min(w, max), wrap: w > max, scale: scale };
+    return { width: Math.min(w, max), wrap: w > max, scale: scale, fontPx: fontPx };
 }
 
 function applyTheme() {
@@ -92,6 +95,9 @@ function applyTheme() {
     gfx.classList.toggle('light', look === 'white');
     gfx.classList.toggle('band', look === 'band');
     gfx.classList.toggle('plain', look === 'plain');
+    // the centred looks sit at -50%; the band starts at the left edge. Set it here too, so a
+    // look changed while the graphic is showing lands in the right place.
+    if (isOnAir) gfx.style.transform = look === 'band' ? 'none' : 'translateX(-50%)';
 }
 
 // Put the content in; animate the change when the card is already showing
@@ -99,7 +105,7 @@ function showContent(animate) {
     var gfx = document.getElementById('gfx');
     var lines = document.getElementById('lines');
     var title = songText('f0');
-    var html = linesHtml(songText('f1'));
+    var html = linesHtml(songText('f1'), gfx.classList.contains('band'));
     var key = title + '\n' + html;
     var size = measure(title, html);
     var fill = function () {
@@ -107,7 +113,7 @@ function showContent(animate) {
         gfx.classList.toggle('no-title', !title);
         lines.innerHTML = html;
         lines.classList.toggle('wrap', size.wrap);
-        lines.style.fontSize = size.scale < 1 ? (size.scale * 2.45) + 'vw' : '';
+        lines.style.fontSize = size.scale < 1 ? size.fontPx + 'px' : '';
         gfx.style.width = gfx.classList.contains('band') ? '' : size.width + 'px';   // the band is always full width
     };
     if (!animate || key === shownKey) { fill(); shownKey = key; return; }

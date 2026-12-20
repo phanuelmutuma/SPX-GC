@@ -102,12 +102,12 @@ html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; }
     max-width: none;
     transform: none;
 }
-.card.band .title { margin-left: 7vw; }
+.card.band .title { margin-left: 3vw; }
 .card.band .bar {
     border: 0;
     border-top: 0.28vw solid var(--song-tab-b);
     border-radius: 0;
-    padding: 1.2vw 7vw 2.6vw;
+    padding: 1.2vw 3vw 2.6vw;
     background: linear-gradient(180deg, rgba(8, 10, 16, 0.80) 0%, rgba(8, 10, 16, 0.92) 100%);
     box-shadow: none;
 }
@@ -125,3 +125,5 @@ html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; }
     font-size: 2.7vw;
     text-shadow: 0 0 0.5vw rgba(0, 0, 0, 0.85), 0 0.12vw 0.25vw rgba(0, 0, 0, 0.9), 0 0 1.4vw rgba(0, 0, 0, 0.6);
 }
+.card.band .lines { font-size: 2.3vw; }
+.lines .sep { display: inline-block; margin: 0 0.9em; opacity: 0.45; font-weight: 400; }
